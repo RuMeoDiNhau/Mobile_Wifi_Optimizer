@@ -11,6 +11,8 @@ import android.graphics.Path as AndroidPath
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,17 +25,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -52,7 +53,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,13 +68,14 @@ import com.mobilelegend.wlo.data.sensor.DEFAULT_MAP_LAT
 import com.mobilelegend.wlo.data.sensor.DEFAULT_MAP_LON
 import com.mobilelegend.wlo.presentation.components.AppTopHeader
 import com.mobilelegend.wlo.presentation.components.WifiPlaceItem
+import com.mobilelegend.wlo.presentation.components.WloSearchBar
 import com.mobilelegend.wlo.presentation.components.linkSpeedText
 import com.mobilelegend.wlo.presentation.components.pingText
 import com.mobilelegend.wlo.presentation.theme.AccentEmerald
 import com.mobilelegend.wlo.presentation.theme.AppBackground
 import com.mobilelegend.wlo.presentation.theme.CardBorder
+import com.mobilelegend.wlo.presentation.theme.MapPinAmber
 import com.mobilelegend.wlo.presentation.theme.PrimaryGreen
-import com.mobilelegend.wlo.presentation.theme.SignalYellow
 import com.mobilelegend.wlo.presentation.theme.SurfaceWhite
 import com.mobilelegend.wlo.presentation.theme.TextMuted
 import com.mobilelegend.wlo.presentation.theme.TextPrimary
@@ -82,6 +87,9 @@ import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 
+// ADDED: Offset tâm camera xuống dưới nhẹ để ghim được chọn hiển thị thoáng ở nửa trên, không bị thẻ đáy che khuất
+private const val MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET = -0.0014
+
 @Composable
 fun WifiMapScreen(
     places: List<WifiPlaceItem>,
@@ -89,6 +97,7 @@ fun WifiMapScreen(
     locationRequest: LocationRequestState,
     onRefreshUserLocation: () -> Long?,
     onInspectPlace: (WifiPlaceItem) -> Unit,
+    onNotificationClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -111,10 +120,16 @@ fun WifiMapScreen(
     val filteredPlaces = content.places
     val selectedPlace = content.selectedPlace
 
-    // Tự động bay camera khi đổi địa điểm được chọn
+    // CHANGED: Tự động bay camera kèm offset để ghim được chọn không bị thẻ nổi che mất
     LaunchedEffect(selectedPlace?.id, selectedPlace?.latitude, selectedPlace?.longitude, mapViewRef) {
         selectedPlaceId = selectedPlace?.id
-        selectedPlace?.let { mapViewRef?.controller?.animateTo(GeoPoint(it.latitude, it.longitude), 16.6, 550L) }
+        selectedPlace?.let {
+            mapViewRef?.controller?.animateTo(
+                GeoPoint(it.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, it.longitude),
+                16.3,
+                550L
+            )
+        }
     }
     LaunchedEffect(pendingLocationFocus, locationRequest, userLocation, mapViewRef) {
         val mapView = mapViewRef
@@ -126,7 +141,11 @@ fun WifiMapScreen(
         if (locationRequest.id == requestedId && locationRequest.status == LocationRequestStatus.UPDATED &&
             userLocation.isRealFix) {
             if (mapView == null) return@LaunchedEffect
-            mapView.controller.animateTo(GeoPoint(userLocation.latitude, userLocation.longitude), 16.8, 650L)
+            mapView.controller.animateTo(
+                GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
+                16.5,
+                650L
+            )
         }
         pendingLocationFocus = null
     }
@@ -148,66 +167,32 @@ fun WifiMapScreen(
         // 1. Header
         AppTopHeader(
             overline = "KHÁM PHÁ XUNG QUANH",
-            title = "Bản đồ Wi-Fi"
+            title = "Bản đồ Wi-Fi",
+            onNotificationClick = onNotificationClick
         )
         Text(userLocation.statusText, fontSize = 12.sp, color = TextSecondary)
         Text(locationRequest.status.message, fontSize = 12.sp, color = TextSecondary)
         Text(
             if (showDemo) "Đang xem dữ liệu minh họa · Ẩn" else "Hiện dữ liệu minh họa",
-            modifier = Modifier.clickable { showDemo = !showDemo }.padding(vertical = 6.dp),
-            color = PrimaryGreen, fontSize = 12.sp
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(role = Role.Button) { showDemo = !showDemo }
+                .padding(vertical = 8.dp, horizontal = 2.dp),
+            color = PrimaryGreen, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        // 2. Search Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 4.dp,
-                    shape = RoundedCornerShape(20.dp),
-                    ambientColor = Color.Black.copy(alpha = 0.04f),
-                    spotColor = Color.Black.copy(alpha = 0.06f)
-                )
-                .clip(RoundedCornerShape(20.dp))
-                .background(SurfaceWhite)
-                .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Search,
-                contentDescription = "Tìm kiếm",
-                tint = TextMuted,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Box(modifier = Modifier.weight(1f)) {
-                if (searchQuery.isEmpty()) {
-                    Text(
-                        text = "Tìm trong khu vực này",
-                        fontSize = 14.sp,
-                        color = TextMuted
-                    )
-                }
-                BasicTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        fontSize = 14.sp,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
+        // 2. Search Bar dùng chung chuẩn ui-ux-pro-max
+        WloSearchBar(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = "Tìm trong khu vực này"
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 3. Filter Chips Row
+        // 3. Filter Chips Row (vùng chạm >= 40dp, animation mượt)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -216,24 +201,39 @@ fun WifiMapScreen(
         ) {
             MapFilterChip.values().forEach { chip ->
                 val isSelected = chip == selectedFilter
+                val chipBg by animateColorAsState(
+                    targetValue = if (isSelected) PrimaryGreen else SurfaceWhite,
+                    animationSpec = tween(180),
+                    label = "MapChipBg"
+                )
+                val chipTextColor by animateColorAsState(
+                    targetValue = if (isSelected) Color.White else TextSecondary,
+                    animationSpec = tween(180),
+                    label = "MapChipText"
+                )
                 Box(
                     modifier = Modifier
+                        .heightIn(min = 40.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(if (isSelected) PrimaryGreen else SurfaceWhite)
+                        .background(chipBg)
                         .border(
                             width = 1.dp,
                             color = if (isSelected) PrimaryGreen else CardBorder,
                             shape = RoundedCornerShape(50)
                         )
-                        .clickable { selectedFilter = chip }
+                        .semantics {
+                            selected = isSelected
+                            contentDescription = "Lọc ${chip.label}"
+                        }
+                        .clickable(role = Role.Tab) { selectedFilter = chip }
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = chip.label,
-                        fontSize = 12.sp,
+                        fontSize = 13.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) Color.White else TextSecondary
+                        color = chipTextColor
                     )
                 }
             }
@@ -371,7 +371,7 @@ fun WifiMapScreen(
                             modifier = Modifier
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(SignalYellow)
+                                .background(MapPinAmber)
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
@@ -384,25 +384,26 @@ fun WifiMapScreen(
                 }
             }
 
-            // Nút Định vị GPS thật góc trên bên phải
+            // CHANGED: Nâng nút Định vị GPS thật lên chuẩn Android 48.dp Touch Target
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(14.dp)
-                    .size(42.dp)
-                    .clickable {
+                    .size(48.dp)
+                    .semantics { contentDescription = "Định vị GPS của tôi" }
+                    .clickable(role = Role.Button) {
                         pendingLocationFocus = onRefreshUserLocation()
                     },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(15.dp),
                 color = SurfaceWhite,
                 shadowElevation = 4.dp
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Outlined.LocationOn,
-                        contentDescription = "Định vị GPS của tôi",
+                        contentDescription = null,
                         tint = PrimaryGreen,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
@@ -484,7 +485,7 @@ fun WifiMapScreen(
                         onClick = { onInspectPlace(selectedPlace) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp),
+                            .height(48.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = PrimaryGreen,
                             contentColor = Color.White

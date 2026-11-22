@@ -1,5 +1,7 @@
 package com.mobilelegend.wlo.presentation.home
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,13 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -29,7 +31,6 @@ import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.WorkOutline
@@ -55,8 +56,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mobilelegend.wlo.presentation.components.AppTopHeader
@@ -64,6 +69,7 @@ import com.mobilelegend.wlo.presentation.components.PlaceIconType
 import com.mobilelegend.wlo.presentation.components.PulseWaveIcon
 import com.mobilelegend.wlo.presentation.components.WifiNeedOption
 import com.mobilelegend.wlo.presentation.components.WifiPlaceItem
+import com.mobilelegend.wlo.presentation.components.WloSearchBar
 import com.mobilelegend.wlo.presentation.components.linkSpeedText
 import com.mobilelegend.wlo.presentation.components.pingText
 import com.mobilelegend.wlo.presentation.theme.AccentEmerald
@@ -101,6 +107,7 @@ fun HomeScreen(
     onOpenLocationSettings: () -> Unit,
     onOpenWifiSettings: () -> Unit,
     radarNotice: @Composable () -> Unit,
+    onNotificationClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -120,78 +127,27 @@ fun HomeScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(top = 18.dp, bottom = 96.dp)
+                // CHANGED: Tăng bottom padding lên 108dp để thẻ cuối không bị nút nổi che mất
+                .padding(top = 16.dp, bottom = 108.dp)
         ) {
             // 1. Header
             AppTopHeader(
                 overline = "CHÀO BUỔI SÁNG",
-                title = "Tìm Wi-Fi tốt gần bạn"
+                title = "Tìm Wi-Fi tốt gần bạn",
+                onNotificationClick = onNotificationClick
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             MeasurementReadinessNotice(readiness, onOpenAppSettings, onOpenLocationSettings, onOpenWifiSettings)
             radarNotice()
 
-            // 2. Search Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(
-                        elevation = 4.dp,
-                        shape = RoundedCornerShape(20.dp),
-                        ambientColor = Color.Black.copy(alpha = 0.04f),
-                        spotColor = Color.Black.copy(alpha = 0.06f)
-                    )
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(SurfaceWhite)
-                    .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
-                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = "Tìm kiếm",
-                    tint = TextMuted,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Box(modifier = Modifier.weight(1f)) {
-                    if (searchQuery.isEmpty()) {
-                        Text(
-                            text = "Tìm quán, thư viện, khu vực...",
-                            fontSize = 14.sp,
-                            color = TextMuted
-                        )
-                    }
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        singleLine = true,
-                        textStyle = TextStyle(
-                            fontSize = 14.sp,
-                            color = TextPrimary,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(LightGreenSurface)
-                        .clickable { onOpenMap() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LocationOn,
-                        contentDescription = "Vị trí",
-                        tint = PrimaryGreen,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
+            // 2. Search Bar dùng chung (vùng chạm >= 48dp, có nút xóa từ khóa)
+            WloSearchBar(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = "Tìm quán, thư viện, khu vực...",
+                trailingLocationAction = onOpenMap
+            )
 
             Spacer(modifier = Modifier.height(18.dp))
 
@@ -293,15 +249,17 @@ fun HomeScreen(
             }
         }
 
-        // 6. Nút nổi "Đo Wi-Fi tại đây" (Floating Action Pill)
+        // 6. Nút nổi "Đo Wi-Fi tại đây" (vùng chạm >= 52dp, trạng thái vô hiệu hóa rõ ràng)
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 16.dp)
-                .clickable(enabled = readiness.canMeasure) { onStartMeasureHere() },
+                .heightIn(min = 52.dp)
+                .semantics { contentDescription = if (readiness.canMeasure) "Đo Wi-Fi tại đây" else "Chưa thể đo Wi-Fi" }
+                .clickable(enabled = readiness.canMeasure, role = Role.Button) { onStartMeasureHere() },
             shape = RoundedCornerShape(50),
-            color = DarkFabBackground,
-            shadowElevation = 10.dp
+            color = if (readiness.canMeasure) DarkFabBackground else DarkFabBackground.copy(alpha = 0.65f),
+            shadowElevation = if (readiness.canMeasure) 10.dp else 2.dp
         ) {
             Row(
                 modifier = Modifier.padding(start = 8.dp, end = 18.dp, top = 8.dp, bottom = 8.dp),
@@ -441,7 +399,7 @@ private fun HeroQualityCard(
                         text = if (score == null) "Chưa có lượt đo cho ${need.label}"
                             else "Lượt đo gần nhất cho ${need.label}",
                         fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.72f)
+                        color = Color.White.copy(alpha = 0.86f)
                     )
                 }
 
@@ -531,30 +489,58 @@ private fun NeedCategoryCard(
         WifiNeedOption.RELAX -> Icons.Outlined.Coffee
     }
 
+    // ADDED: Animation chuyển trạng thái mượt mà (180ms) theo chuẩn ui-ux-pro-max
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) SelectedNeedBg else SurfaceWhite,
+        animationSpec = tween(180),
+        label = "NeedBg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) SelectedNeedBorder else CardBorder,
+        animationSpec = tween(180),
+        label = "NeedBorder"
+    )
+    val iconBoxColor by animateColorAsState(
+        targetValue = if (isSelected) PrimaryGreen else Color.Transparent,
+        animationSpec = tween(180),
+        label = "NeedIconBox"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (isSelected) Color.White else TextSecondary,
+        animationSpec = tween(180),
+        label = "NeedIconTint"
+    )
+
     Column(
         modifier = modifier
+            .heightIn(min = 92.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(if (isSelected) SelectedNeedBg else SurfaceWhite)
+            .background(bgColor)
             .border(
                 width = if (isSelected) 1.5.dp else 1.dp,
-                color = if (isSelected) SelectedNeedBorder else CardBorder,
+                color = borderColor,
                 shape = RoundedCornerShape(18.dp)
             )
-            .clickable { onClick() }
-            .padding(vertical = 14.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .semantics {
+                selected = isSelected
+                contentDescription = "Nhu cầu ${option.label}"
+            }
+            .clickable(role = Role.Tab) { onClick() }
+            .padding(vertical = 12.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
                 .size(42.dp)
                 .clip(RoundedCornerShape(13.dp))
-                .background(if (isSelected) PrimaryGreen else Color.Transparent),
+                .background(iconBoxColor),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = option.label,
-                tint = if (isSelected) Color.White else TextSecondary,
+                contentDescription = null,
+                tint = iconTint,
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -562,8 +548,10 @@ private fun NeedCategoryCard(
         Text(
             text = option.label,
             fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) PrimaryGreen else TextSecondary
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+            color = if (isSelected) PrimaryGreen else TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -713,16 +701,16 @@ private fun RankedPlaceCard(
             }
         }
 
-        // Nút Bookmark
+        // CHANGED: Nâng vùng chạm nút Bookmark lên chuẩn Android 48dp
         IconButton(
             onClick = onToggleSave,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             Icon(
                 imageVector = if (place.isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                contentDescription = "Lưu địa điểm",
+                contentDescription = if (place.isSaved) "Bỏ lưu ${place.name}" else "Lưu ${place.name}",
                 tint = if (place.isSaved) PrimaryGreen else TextMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
     }

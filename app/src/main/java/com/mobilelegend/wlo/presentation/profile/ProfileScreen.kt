@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,8 +27,10 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.WorkOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,9 +67,12 @@ fun ProfileScreen(
     totalMeasurements: Int,
     onCycleNeed: () -> Unit,
     onOpenAppSettings: () -> Unit,
+    onNotificationClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var notificationsEnabled by remember { mutableStateOf(true) }
+    var showAccountDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -74,17 +80,18 @@ fun ProfileScreen(
             .background(AppBackground)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(top = 18.dp, bottom = 24.dp)
+            .padding(top = 16.dp, bottom = 24.dp)
     ) {
         // 1. Header
         AppTopHeader(
             overline = "TÀI KHOẢN",
-            title = "Cá nhân"
+            title = "Cá nhân",
+            onNotificationClick = onNotificationClick
         )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        // 2. Thẻ Thông tin User (Minh Anh)
+        // 2. Thẻ Thông tin User (có phản hồi khi bấm, loại bỏ nút chết)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -97,6 +104,7 @@ fun ProfileScreen(
                 .clip(RoundedCornerShape(22.dp))
                 .background(SurfaceWhite)
                 .border(1.dp, CardBorder, RoundedCornerShape(22.dp))
+                .clickable { showAccountDialog = true }
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -185,8 +193,8 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Thêm 3 lượt đo để lên cấp tiếp theo",
-                        fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.65f)
+                        fontSize = 12.sp,
+                        color = Color.White.copy(alpha = 0.85f)
                     )
                 }
 
@@ -314,10 +322,56 @@ fun ProfileScreen(
         ProfileSettingRow(
             icon = Icons.Outlined.PersonOutline,
             title = "Quyền riêng tư",
-            subtitle = null,
-            onClick = {}
+            subtitle = "Dữ liệu đo lưu cục bộ trên máy",
+            onClick = { showPrivacyDialog = true }
         )
         SettingRowDivider()
+    }
+
+    if (showAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { showAccountDialog = false },
+            containerColor = SurfaceWhite,
+            title = {
+                Text(text = "Thông tin tài khoản", fontWeight = FontWeight.Bold, color = TextPrimary)
+            },
+            text = {
+                Text(
+                    text = "Tên hiển thị: Minh Anh\nEmail: minhanh@email.com\nCấp độ: Nhà khám phá Wi-Fi (Cấp 04)\nTổng lượt đo trong phiên: $totalMeasurements lượt.",
+                    fontSize = 14.sp,
+                    color = TextSecondary,
+                    lineHeight = 21.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showAccountDialog = false }) {
+                    Text(text = "Đóng", fontWeight = FontWeight.Bold, color = PrimaryGreen)
+                }
+            }
+        )
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            containerColor = SurfaceWhite,
+            title = {
+                Text(text = "Quyền riêng tư & Dữ liệu", fontWeight = FontWeight.Bold, color = TextPrimary)
+            },
+            text = {
+                Text(
+                    text = "Ứng dụng chỉ sử dụng quyền Vị trí (GPS) để đọc cường độ sóng Wi-Fi (RSSI), tên mạng (SSID) và hiển thị bản đồ xung quanh bạn. Toàn bộ lịch sử đo được xử lý cục bộ trên thiết bị.",
+                    fontSize = 14.sp,
+                    color = TextSecondary,
+                    lineHeight = 21.sp
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showPrivacyDialog = false }) {
+                    Text(text = "Đã hiểu", fontWeight = FontWeight.Bold, color = PrimaryGreen)
+                }
+            }
+        )
     }
 }
 
@@ -366,8 +420,9 @@ private fun ProfileSettingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 64.dp)
             .clickable { onClick() }
-            .padding(vertical = 14.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

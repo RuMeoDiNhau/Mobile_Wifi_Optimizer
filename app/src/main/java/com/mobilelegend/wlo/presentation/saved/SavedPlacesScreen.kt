@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -74,6 +76,7 @@ fun SavedPlacesScreen(
     onRemoveSessionSpot: (String) -> Unit,
     onOpenMap: () -> Unit,
     onPlaceClick: (WifiPlaceItem) -> Unit,
+    onNotificationClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val content = remember(sessionSpots, userLocation) {
@@ -90,12 +93,13 @@ fun SavedPlacesScreen(
             .background(AppBackground)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(top = 18.dp, bottom = 24.dp)
+            .padding(top = 16.dp, bottom = 24.dp)
     ) {
         // 1. Header
         AppTopHeader(
             overline = "BỘ SƯU TẬP CỦA BẠN",
-            title = "Địa điểm đã lưu"
+            title = "Địa điểm đã lưu",
+            onNotificationClick = onNotificationClick
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -263,7 +267,8 @@ fun SavedPlacesScreen(
             SessionHistoryBottomSheetContent(
                 spots = sessionSpots,
                 onRemoveSpot = onRemoveSessionSpot,
-                onClose = { showHistorySheet = false }
+                onClose = { showHistorySheet = false },
+                modifier = Modifier.navigationBarsPadding()
             )
         }
     }
@@ -429,15 +434,16 @@ private fun SavedPlaceRowCard(
             }
         }
 
+        // CHANGED: Nâng vùng chạm nút Bookmark lên chuẩn Android 48dp
         IconButton(
             onClick = onToggleSave,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             Icon(
                 imageVector = Icons.Filled.Bookmark,
-                contentDescription = "Đã lưu",
+                contentDescription = "Bỏ lưu ${place.name}",
                 tint = PrimaryGreen,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
     }

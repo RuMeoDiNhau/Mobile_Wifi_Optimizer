@@ -1,6 +1,11 @@
 package com.mobilelegend.wlo.presentation.measure_and_result
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -76,6 +82,7 @@ fun NetworkMeasureScreen(
     onOpenAppSettings: () -> Unit,
     onOpenWifiSettings: () -> Unit,
     onMeasureCurrentNetwork: () -> Unit,
+    onNotificationClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val radarState by liveRadarViewModel.uiState.collectAsStateWithLifecycle()
@@ -95,18 +102,31 @@ fun NetworkMeasureScreen(
         label = "MeasureGaugeProgress"
     )
 
+    // ADDED: Hiệu ứng nhịp sóng radar khi đang đo thực tế
+    val pulseTransition = rememberInfiniteTransition(label = "MeasureRadarPulse")
+    val pulseAlpha by pulseTransition.animateFloat(
+        initialValue = 0.08f,
+        targetValue = 0.30f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "PulseAlpha"
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(AppBackground)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(top = 18.dp, bottom = 24.dp)
+            .padding(top = 16.dp, bottom = 24.dp)
     ) {
         // 1. Header
         AppTopHeader(
             overline = if (inspectedPlace != null) "THÔNG TIN ĐỊA ĐIỂM" else "KIỂM TRA KẾT NỐI",
-            title = if (inspectedPlace != null) "Chi tiết Wi-Fi địa điểm" else "Đo chất lượng mạng"
+            title = if (inspectedPlace != null) "Chi tiết Wi-Fi địa điểm" else "Đo chất lượng mạng",
+            onNotificationClick = onNotificationClick
         )
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -180,34 +200,34 @@ fun NetworkMeasureScreen(
                         val left = (size.width - arcDiameter) / 2f
                         val top = (size.height - arcDiameter) / 2f + 10.dp.toPx()
 
-                        // Vòng tròn mảnh bao ngoài
+                        // Vòng tròn mảnh bao ngoài (nhấp nháy nhẹ khi đang đo)
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.08f),
+                            color = if (isMeasuring) AccentEmerald.copy(alpha = pulseAlpha) else Color.White.copy(alpha = 0.10f),
                             radius = arcDiameter * 0.59f,
                             center = Offset(size.width / 2f, top + arcDiameter / 2f),
-                            style = Stroke(width = 1.dp.toPx())
+                            style = Stroke(width = if (isMeasuring) 2.dp.toPx() else 1.dp.toPx())
                         )
 
                         // Vòng cung nền
                         drawArc(
-                            color = Color.White.copy(alpha = 0.15f),
+                            color = Color.White.copy(alpha = 0.16f),
                             startAngle = 145f,
                             sweepAngle = 250f,
                             useCenter = false,
                             topLeft = Offset(left, top),
                             size = Size(arcDiameter, arcDiameter),
-                            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                         )
 
                         // Vòng cung tiến trình
                         drawArc(
-                            color = AccentEmerald.copy(alpha = 0.45f),
+                            color = AccentEmerald.copy(alpha = 0.70f),
                             startAngle = 145f,
                             sweepAngle = 250f * animatedGaugeProgress,
                             useCenter = false,
                             topLeft = Offset(left, top),
                             size = Size(arcDiameter, arcDiameter),
-                            style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                         )
                     }
 
@@ -230,9 +250,9 @@ fun NetworkMeasureScreen(
                         Text(
                             text = "ĐIỂM CHẤT LƯỢNG",
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.SemiBold,
                             letterSpacing = 1.sp,
-                            color = Color.White.copy(alpha = 0.65f)
+                            color = Color.White.copy(alpha = 0.85f)
                         )
                     }
                 }
@@ -250,7 +270,7 @@ fun NetworkMeasureScreen(
                 Text(
                     text = content.description,
                     fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.72f),
+                    color = Color.White.copy(alpha = 0.86f),
                     textAlign = TextAlign.Center
                 )
 
@@ -263,7 +283,7 @@ fun NetworkMeasureScreen(
                         "Phép đo áp dụng cho Wi-Fi thiết bị đang kết nối."
                     },
                     fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = Color.White.copy(alpha = 0.86f),
                     textAlign = TextAlign.Center
                 )
                 blockReason?.let {
@@ -273,6 +293,7 @@ fun NetworkMeasureScreen(
                 Button(
                     onClick = onMeasureCurrentNetwork,
                     enabled = readiness.canMeasure,
+                    modifier = Modifier.heightIn(min = 48.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SurfaceWhite,
                         contentColor = TextPrimary,

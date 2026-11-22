@@ -1,6 +1,8 @@
 package com.mobilelegend.wlo.presentation.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -29,6 +31,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import com.mobilelegend.wlo.presentation.components.DefaultWifiPlaces
+import com.mobilelegend.wlo.presentation.components.NotificationsBottomSheet
 import com.mobilelegend.wlo.presentation.components.RadarObservationNotice
 import com.mobilelegend.wlo.presentation.components.toWifiPlace
 import com.mobilelegend.wlo.presentation.components.WifiPlaceItem
@@ -69,6 +72,7 @@ fun AppNavigation(
     val locationRequest by locationProvider.requestState.collectAsStateWithLifecycle()
     var demoPlaces by remember { mutableStateOf(DefaultWifiPlaces) }
     var inspectedPlace by remember { mutableStateOf<WifiPlaceItem?>(null) }
+    var showNotificationsSheet by remember { mutableStateOf(false) }
 
     val radarState by liveRadarViewModel.uiState.collectAsStateWithLifecycle()
     val selectedNeed = radarState.selectedNeed
@@ -147,9 +151,11 @@ fun AppNavigation(
         }
     }
 
+    // CHANGED: Safe Area Edge-to-Edge rõ ràng cho Android 15 (statusBarsPadding + navigationBarsPadding)
     Scaffold(
         modifier = modifier,
         containerColor = AppBackground,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             WloBottomNavigationBar(
                 currentRoute = currentRoute,
@@ -163,7 +169,9 @@ fun AppNavigation(
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier
+                .padding(innerPadding)
+                .statusBarsPadding()
         ) {
             // Tab 1: Trang chủ (anh1.png)
             composable(Screen.Home.route) {
@@ -188,7 +196,8 @@ fun AppNavigation(
                     onPlaceClick = { place ->
                         inspectedPlace = place
                         navigateToTab(Screen.NetworkMeasure)
-                    }
+                    },
+                    onNotificationClick = { showNotificationsSheet = true }
                 )
             }
 
@@ -202,7 +211,8 @@ fun AppNavigation(
                     onInspectPlace = { place ->
                         inspectedPlace = place
                         navigateToTab(Screen.NetworkMeasure)
-                    }
+                    },
+                    onNotificationClick = { showNotificationsSheet = true }
                 )
             }
 
@@ -215,7 +225,8 @@ fun AppNavigation(
                     onOpenLocationSettings = onOpenLocationSettings,
                     onOpenAppSettings = onOpenAppSettings,
                     onMeasureCurrentNetwork = startCurrentNetworkMeasurement,
-                    onOpenWifiSettings = onOpenWifiSettings
+                    onOpenWifiSettings = onOpenWifiSettings,
+                    onNotificationClick = { showNotificationsSheet = true }
                 )
             }
 
@@ -234,7 +245,8 @@ fun AppNavigation(
                     onPlaceClick = { place ->
                         inspectedPlace = place
                         navigateToTab(Screen.NetworkMeasure)
-                    }
+                    },
+                    onNotificationClick = { showNotificationsSheet = true }
                 )
             }
 
@@ -244,7 +256,8 @@ fun AppNavigation(
                     selectedNeed = selectedNeed,
                     totalMeasurements = measureState.savedSpots.size,
                     onCycleNeed = liveRadarViewModel::cycleNeed,
-                    onOpenAppSettings = onOpenAppSettings
+                    onOpenAppSettings = onOpenAppSettings,
+                    onNotificationClick = { showNotificationsSheet = true }
                 )
             }
 
@@ -306,5 +319,12 @@ fun AppNavigation(
                 }
             }
         }
+    }
+
+    // ADDED: BottomSheet thông báo dùng chung khi bấm nút chuông ở cả 5 màn hình
+    if (showNotificationsSheet) {
+        NotificationsBottomSheet(
+            onDismiss = { showNotificationsSheet = false }
+        )
     }
 }

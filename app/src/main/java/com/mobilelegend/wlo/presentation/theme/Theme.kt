@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -19,7 +18,8 @@ private val LightEmeraldColorScheme = lightColorScheme(
     surface = SurfaceWhite,
     onSurface = TextPrimary,
     surfaceVariant = LightGreenSurface,
-    onSurfaceVariant = TextSecondary
+    onSurfaceVariant = TextSecondary,
+    outline = CardBorder
 )
 
 @Composable
@@ -30,8 +30,7 @@ fun WloTheme(content: @Composable () -> Unit) {
         SideEffect {
             val window = (view.context as? Activity)?.window
             if (window != null) {
-                window.statusBarColor = colorScheme.background.toArgb()
-                window.navigationBarColor = SurfaceWhite.toArgb()
+                // CHANGED: Đồng bộ biểu tượng thanh trạng thái & điều hướng sáng cho Edge-to-Edge
                 val insetsController = WindowCompat.getInsetsController(window, view)
                 insetsController.isAppearanceLightStatusBars = true
                 insetsController.isAppearanceLightNavigationBars = true
