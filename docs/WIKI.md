@@ -8,11 +8,11 @@
 
 | Họ và Tên | MSSV | Vai trò |
 |---|---|---|
-| Nguyễn Văn A | 21XXXXXX | Team Lead / Android Dev |
-| Trần Thị B | 21XXXXXX | Android Dev / Scoring Engine |
-| Lê Văn C | 21XXXXXX | UI/UX Design |
-| Phạm Thị D | 21XXXXXX | Testing & Documentation |
-| Hoàng Văn E | 21XXXXXX | Research & Presentation |
+| Nguyễn Song Minh Luân | 2311987 | Team Lead / Android Dev |
+| Nguyễn Hoàng Nhật Thiên | 2313217 | Android Dev / Scoring Engine |
+| Nguyễn Hà Viết Thống | 2313339 | UI/UX Design |
+| Nguyễn Thị Kim Loan | 2311883 | Testing & Documentation |
+| Võ Đức Cao Thượng | 2313405 | Research & Presentation |
 
 ---
 
@@ -586,8 +586,13 @@ Dự án áp dụng quy trình kiểm thử tự động nghiêm ngặt với **
 |---|---|
 | 🐙 **GitHub Repository** | https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer |
 | 📖 **GitHub Wiki (trang này)** | https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer/wiki |
-| 📱 **APK Release** | *(Thêm link sau khi build)* |
-| 🎨 **Figma Prototype** | *(Thêm link nếu có)* |
+| 🎨 **Figma Project & Prototype** | https://www.figma.com/design/5bB0Rt6H2FeSDv4tS7e3zo/WIFI-OP?node-id=0-1&t=iTfzMC0iQ5XsePek-1 |
+| 🖼️ **Behance Case Study** | https://www.behance.net/gallery/258860921/WIFI-OPTIMIZER |
+| 🌐 **Product Landing Page** | *(Cập nhật link GitHub Pages / Netlify từ `docs/landing-page/`)* |
+| 📱 **APK Release** | *(Cập nhật ở Assignment 3)* |
+
+### 12.4. Minh bạch sử dụng Generative AI (Academic Integrity)
+> Nhóm có sử dụng công cụ Generative AI ở vai trò hỗ trợ kiểm tra chuẩn truy cập (WCAG AA contrast, vùng chạm 48dp), chuẩn hóa cấu trúc tài liệu song ngữ và tạo khung mã nguồn Landing Page. Toàn bộ ý tưởng sản phẩm, khảo sát người dùng, kiểm thử khả dụng (Usability Testing), thiết kế Figma và rà soát cuối cùng đều do 5 thành viên trong nhóm trực tiếp thực hiện và chịu trách nhiệm.
 
 ---
 

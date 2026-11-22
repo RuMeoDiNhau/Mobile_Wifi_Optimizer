@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WLO — Wi-Fi Location Optimizer | Find Your Best Wi-Fi Spot in 3 Seconds</title>
+  <meta name="description" content="Wi-Fi Location Optimizer (WLO) helps students and remote workers find the strongest, lowest-latency Wi-Fi spot in 3 seconds with real-time scoring tailored to Work, Video Call, Gaming, and Relax." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip">Chuyển đến nội dung chính</a>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Wi-Fi Location Optimizer Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>WLO</strong>
+          <small>Wi-Fi Optimizer</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#problem" data-i18n="nav_problem">Vấn đề</a>
+        <a href="#features" data-i18n="nav_features">Tính năng</a>
+        <a href="#screens" data-i18n="nav_screens">Giao diện</a>
+        <a href="#roadmap" data-i18n="nav_roadmap">Tiến độ</a>
+        <a href="#team" data-i18n="nav_team">Nhóm</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="vi" aria-pressed="true">VI</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-primary btn-sm js-figma-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Xem Prototype</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span data-i18n="hero_status">Trạng thái: Assignment 2 — Interactive Prototype &amp; Android MVP</span>
+          </div>
+
+          <h1 data-i18n="hero_title">Tìm góc Wi-Fi mạnh nhất chỉ trong 3 giây.</h1>
+          <p class="hero-slogan" data-i18n="hero_slogan">Zero Friction · Chấm điểm theo nhu cầu thực tế · Bản đồ GPS thực tế</p>
+          <p class="hero-desc" data-i18n="hero_desc">
+            Wi-Fi Location Optimizer (WLO) giúp sinh viên và người làm việc từ xa tìm ra vị trí kết nối ổn định nhất cho Làm việc, Họp video, Chơi game hay Thư giãn — không cần hiểu chỉ số dBm phức tạp.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary js-figma-link" href="#" target="_blank" rel="noopener noreferrer">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span data-i18n="cta_figma">Trải nghiệm Figma Prototype</span>
+            </a>
+            <a class="btn btn-outline js-behance-link" href="#" target="_blank" rel="noopener noreferrer">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+              <span data-i18n="cta_behance">Xem Behance Case Study</span>
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <a class="meta-link js-github-link" href="#" target="_blank" rel="noopener noreferrer">
+              <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+              </svg>
+              <span data-i18n="meta_github">GitHub Repository &amp; Wiki</span>
+            </a>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="meta-text" data-i18n="meta_course">CO3043 · Mobile Application Development (HCMUT)</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <img src="assets/anh1.png" alt="WLO Home Screen showing 92/100 Wi-Fi quality score and ranked nearby locations" class="phone-screen" />
+          </div>
+          <div class="floating-badge badge-score" aria-hidden="true">
+            <span class="badge-dot"></span>
+            <div>
+              <strong>92/100</strong>
+              <span data-i18n="badge_excellent">Kết nối rất tốt</span>
+            </div>
+          </div>
+          <div class="floating-badge badge-speed" aria-hidden="true">
+            <div>
+              <strong>12 ms</strong>
+              <span data-i18n="badge_latency">Độ trễ TCP thấp</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem & Target Users -->
+    <section class="section section-alt" id="problem">
+      <div class="container">
+        <div class="section-head">
+          <span class="overline" data-i18n="prob_overline">VẤN ĐỀ &amp; NGƯỜI DÙNG MỤC TIÊU</span>
+          <h2 data-i18n="prob_title">Cùng một căn phòng, chỉ lệch vài mét là mất kết nối.</h2>
+          <p data-i18n="prob_desc">Khảo sát thực tế với sinh viên ký túc xá và người làm việc tại nhà cho thấy phần lớn người dùng phải di chuyển theo cảm tính khi mạng lag vì các ứng dụng đo sóng hiện tại quá phức tạp.</p>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <strong class="stat-value">87%</strong>
+            <h3 data-i18n="stat1_title">Thường xuyên gặp lỗi mạng</h3>
+            <p data-i18n="stat1_desc">Video bị mờ, rớt cuộc họp online hoặc tăng ping đột ngột trong KTX và phòng trọ.</p>
+          </article>
+          <article class="stat-card">
+            <strong class="stat-value">73%</strong>
+            <h3 data-i18n="stat2_title">Đổi chỗ ngồi theo bản năng</h3>
+            <p data-i18n="stat2_desc">Không có dữ liệu định lượng để biết vị trí nào thực sự ổn định hơn cho tác vụ đang làm.</p>
+          </article>
+          <article class="stat-card">
+            <strong class="stat-value">61%</strong>
+            <h3 data-i18n="stat3_title">Không hiểu chỉ số dBm thô</h3>
+            <p data-i18n="stat3_desc">Các công cụ kỹ thuật như WiFi Analyzer hiển thị đồ thị phức tạp nhưng không đưa ra khuyến nghị.</p>
+          </article>
+        </div>
+
+        <div class="audience-grid">
+          <article class="audience-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </span>
+            <div>
+              <h3 data-i18n="aud1_title">Sinh viên đại học (18–24)</h3>
+              <p data-i18n="aud1_desc">Học online, làm đồ án nhóm, chơi game tại KTX, thư viện và quán cà phê.</p>
+            </div>
+          </article>
+          <article class="audience-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+            </span>
+            <div>
+              <h3 data-i18n="aud2_title">Người làm việc từ xa (WFH)</h3>
+              <p data-i18n="aud2_desc">Cần đường truyền ổn định cho Google Meet/Zoom và tìm quán cà phê làm việc hiệu quả.</p>
+            </div>
+          </article>
+          <article class="audience-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="12" x2="10" y2="12" />
+                <line x1="8" y1="10" x2="8" y2="14" />
+                <line x1="15" y1="13" x2="15.01" y2="13" />
+                <line x1="18" y1="11" x2="18.01" y2="11" />
+                <rect x="2" y="6" width="20" height="12" rx="4" />
+              </svg>
+            </span>
+            <div>
+              <h3 data-i18n="aud3_title">Game thủ di động</h3>
+              <p data-i18n="aud3_desc">Ưu tiên độ trễ TCP thấp và kết nối không rớt gói để tránh giật lag khi leo rank.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unique Value Proposition & Key Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="overline" data-i18n="feat_overline">GIÁ TRỊ KHÁC BIỆT &amp; TÍNH NĂNG CỐT LÕI</span>
+          <h2 data-i18n="feat_title">Đo phần cứng thật. Chấm điểm thông minh. Dễ dùng ngay lần đầu.</h2>
+          <p data-i18n="feat_desc">WLO biến các thông số mạng phức tạp (RSSI, LinkSpeed, TCP Latency) thành thang điểm 0–100 trực quan gắn liền với đúng mục đích sử dụng của bạn.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </span>
+            <h3 data-i18n="f1_title">Đo kiểm định 1 chạm trong 3 giây</h3>
+            <p data-i18n="f1_desc">Đọc đồng thời cường độ sóng (RSSI), tốc độ liên kết Wi-Fi và độ trễ TCP socket trên luồng nền, trả kết quả tức thì.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
+            </span>
+            <h3 data-i18n="f2_title">Chấm điểm theo 4 nhu cầu sử dụng</h3>
+            <p data-i18n="f2_desc">Bộ trọng số riêng biệt cho Làm việc, Họp video, Chơi game và Thư giãn — kèm nhận xét và lời khuyên hành động rõ ràng.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                <line x1="8" y1="2" x2="8" y2="18" />
+                <line x1="16" y1="6" x2="16" y2="22" />
+              </svg>
+            </span>
+            <h3 data-i18n="f3_title">Bản đồ Wi-Fi OpenStreetMap &amp; GPS thật</h3>
+            <p data-i18n="f3_desc">Khám phá các điểm đã đo xung quanh bạn theo tọa độ GPS thực tế, lọc nhanh theo điểm chất lượng và nhu cầu làm việc.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <h3 data-i18n="f4_title">Lưu &amp; so sánh vị trí trong phiên</h3>
+            <p data-i18n="f4_desc">Lưu nhanh các góc ngồi đã đo, xếp hạng tự động và làm nổi bật vị trí tốt nhất; dữ liệu xử lý cục bộ tôn trọng quyền riêng tư.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 5-Screen Preview -->
+    <section class="section section-alt" id="screens">
+      <div class="container">
+        <div class="section-head">
+          <span class="overline" data-i18n="scr_overline">XEM TRƯỚC GIAO DIỆN ỨNG DỤNG</span>
+          <h2 data-i18n="scr_title">Trải nghiệm 5 màn hình cốt lõi trên nền thiết kế Light Emerald</h2>
+          <p data-i18n="scr_desc">Chọn từng tab bên dưới để xem chi tiết luồng tương tác và các quyết định thiết kế di động đạt chuẩn WCAG AA &amp; vùng chạm 48dp.</p>
+        </div>
+
+        <div class="showcase-wrapper">
+          <div class="showcase-tabs" role="tablist" aria-label="Application screens">
+            <button type="button" class="screen-tab active" role="tab" aria-selected="true" data-screen="0">
+              <strong data-i18n="tab1_title">01. Trang chủ</strong>
+              <span data-i18n="tab1_sub">Tìm điểm Wi-Fi, chọn 4 nhu cầu &amp; đo nhanh 1 chạm</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="1">
+              <strong data-i18n="tab2_title">02. Bản đồ Wi-Fi</strong>
+              <span data-i18n="tab2_sub">OpenStreetMap thực tế, ghim điểm số &amp; lọc thông minh</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="2">
+              <strong data-i18n="tab3_title">03. Đo chất lượng mạng</strong>
+              <span data-i18n="tab3_sub">Đồng hồ Gauge bán nguyệt, độ trễ TCP &amp; chi tiết kết nối</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="3">
+              <strong data-i18n="tab4_title">04. Địa điểm đã lưu</strong>
+              <span data-i18n="tab4_sub">Bộ sưu tập điểm yêu thích &amp; lịch sử so sánh trong phiên</span>
+            </button>
+            <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="4">
+              <strong data-i18n="tab5_title">05. Cá nhân &amp; Cài đặt</strong>
+              <span data-i18n="tab5_sub">Cấp độ đóng góp, quản lý quyền vị trí &amp; quyền riêng tư</span>
+            </button>
+          </div>
+
+          <div class="showcase-stage">
+            <div class="phone-frame phone-frame-stage">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <img id="showcase-img" src="assets/anh1.png" alt="WLO Screen Preview" class="phone-screen" />
+            </div>
+            <div class="stage-caption">
+              <h3 id="showcase-title">Trang chủ — Khám phá &amp; Đo 1 chạm</h3>
+              <p id="showcase-desc">Hiển thị tổng quan điểm chất lượng khu vực, chọn nhanh 4 nhu cầu sử dụng và nút nổi "Đo Wi-Fi tại đây" luôn sẵn sàng trong tầm ngón cái.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Development Roadmap & Status -->
+    <section class="section" id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <span class="overline" data-i18n="road_overline">TRẠNG THÁI PHÁT TRIỂN SẢN PHẨM</span>
+          <h2 data-i18n="road_title">Lộ trình xuyên suốt học phần CO3043</h2>
+          <p data-i18n="road_desc">Trang web này là cổng thông tin chính thức của WLO và sẽ được tiếp tục cập nhật ở Assignment 3 để phân phối bản cài đặt APK chính thức.</p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="roadmap-card done">
+            <span class="roadmap-badge" data-i18n="rm1_badge">Hoàn thành · Assignment 1</span>
+            <h3 data-i18n="rm1_title">Nghiên cứu &amp; Xác định MVP</h3>
+            <p data-i18n="rm1_desc">Khảo sát 30+ sinh viên, xác định bài toán Zero Friction, thiết lập GitHub Wiki và kiến trúc Android Clean Architecture.</p>
+          </article>
+          <article class="roadmap-card active">
+            <span class="roadmap-badge" data-i18n="rm2_badge">Hiện tại · Assignment 2</span>
+            <h3 data-i18n="rm2_title">Thiết kế, Prototype &amp; Kiểm chứng</h3>
+            <p data-i18n="rm2_desc">Hoàn thiện Design System Light Emerald trên Figma, Interactive Prototype, Usability Testing (3+ người dùng), Behance Case Study và Landing Page.</p>
+          </article>
+          <article class="roadmap-card upcoming">
+            <span class="roadmap-badge" data-i18n="rm3_badge">Sắp tới · Assignment 3</span>
+            <h3 data-i18n="rm3_title">Hoàn thiện &amp; Phát hành APK</h3>
+            <p data-i18n="rm3_desc">Tối ưu hiệu năng cảm biến thực tế trên đa thiết bị Android, phát hành bản Release APK công khai và thu thập phản hồi người dùng cuối.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team & CTA Banner -->
+    <section class="section section-alt" id="team">
+      <div class="container">
+        <div class="section-head">
+          <span class="overline" data-i18n="team_overline">ĐỘI NGŨ THỰC HIỆN</span>
+          <h2 data-i18n="team_title">Nhóm phát triển Wi-Fi Location Optimizer</h2>
+        </div>
+
+        <div class="team-grid">
+          <article class="team-card">
+            <span class="avatar">ML</span>
+            <h3>Nguyễn Song Minh Luân</h3>
+            <p class="mssv">2311987</p>
+            <p class="role">Team Lead / Android Dev</p>
+          </article>
+          <article class="team-card">
+            <span class="avatar">NT</span>
+            <h3>Nguyễn Hoàng Nhật Thiên</h3>
+            <p class="mssv">2313217</p>
+            <p class="role">Android Dev / Scoring Engine</p>
+          </article>
+          <article class="team-card">
+            <span class="avatar">VT</span>
+            <h3>Nguyễn Hà Viết Thống</h3>
+            <p class="mssv">2313339</p>
+            <p class="role">UI/UX Design</p>
+          </article>
+          <article class="team-card">
+            <span class="avatar">KL</span>
+            <h3>Nguyễn Thị Kim Loan</h3>
+            <p class="mssv">2311883</p>
+            <p class="role">Testing &amp; Documentation</p>
+          </article>
+          <article class="team-card">
+            <span class="avatar">CT</span>
+            <h3>Võ Đức Cao Thượng</h3>
+            <p class="mssv">2313405</p>
+            <p class="role">Research &amp; Presentation</p>
+          </article>
+        </div>
+
+        <div class="final-cta">
+          <div>
+            <h2 data-i18n="final_title">Khám phá toàn bộ quy trình thiết kế &amp; tương tác</h2>
+            <p data-i18n="final_desc">Xem trực tiếp Interactive Prototype trên Figma hoặc đọc câu chuyện thiết kế đầy đủ trên Behance.</p>
+          </div>
+          <div class="final-cta-actions">
+            <a class="btn btn-white js-figma-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="cta_figma">Trải nghiệm Figma Prototype</a>
+            <a class="btn btn-ghost-white js-behance-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="cta_behance">Xem Behance Case Study</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p data-i18n="footer_copy">© 2026 Wi-Fi Location Optimizer (WLO) · Môn Phát triển Ứng dụng Di động (CO3043) — ĐH Bách Khoa TP.HCM.</p>
+      <div class="footer-links">
+        <a class="js-figma-link" href="#" target="_blank" rel="noopener noreferrer">Figma</a>
+        <a class="js-behance-link" href="#" target="_blank" rel="noopener noreferrer">Behance</a>
+        <a class="js-wiki-link" href="#" target="_blank" rel="noopener noreferrer">GitHub Wiki</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

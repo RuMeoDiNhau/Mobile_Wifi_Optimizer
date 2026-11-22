@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WLO — Behance 1400px Presentation Boards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #E5ECE8;
+      --canvas: #F6F9F7;
+      --white: #FFFFFF;
+      --primary: #0E6C50;
+      --primary-dark: #084B37;
+      --accent: #28C78E;
+      --amber: #DF9A3B;
+      --text: #111C18;
+      --sub: #4A5852;
+      --muted: #5D6B65;
+      --border: #DCE7E1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 80px;
+      background: var(--bg);
+      font-family: 'Work Sans', sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+    }
+    h1, h2, h3, strong { font-family: 'Outfit', sans-serif; }
+    .helper-bar {
+      width: 1400px;
+      max-width: 100%;
+      background: #14221D;
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .board {
+      width: 1400px;
+      max-width: 100%;
+      background: var(--canvas);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(8, 75, 55, 0.14);
+      padding: 64px 72px;
+    }
+    .board-dark {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+    }
+    .overline {
+      display: inline-block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .board-dark .overline { color: var(--accent); }
+    .board h1 { margin: 0 0 16px; font-size: 56px; line-height: 1.08; letter-spacing: -0.03em; }
+    .board h2 { margin: 0 0 14px; font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; }
+    .lead { font-size: 19px; line-height: 1.6; color: var(--sub); max-width: 72ch; margin: 0 0 36px; }
+    .board-dark .lead { color: rgba(255,255,255,0.88); }
+
+    /* Cover Layout */
+    .cover-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cover-phones { display: flex; gap: 20px; justify-content: center; align-items: center; }
+    .mockup {
+      width: 245px;
+      background: #14221D;
+      padding: 9px;
+      border-radius: 34px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.28);
+    }
+    .mockup img { width: 100%; display: block; border-radius: 26px; }
+    .mockup.offset { transform: translateY(28px); }
+
+    /* Stats & Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+    }
+    .big-num { font-size: 52px; font-weight: 800; color: var(--primary); line-height: 1; margin-bottom: 12px; display: block; }
+    .card h3 { margin: 0 0 8px; font-size: 20px; }
+    .card p { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.6; }
+
+    /* Design System Swatches */
+    .swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 32px; }
+    .swatch { background: var(--white); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+    .swatch-color { height: 96px; }
+    .swatch-meta { padding: 14px; }
+    .swatch-meta strong { display: block; font-size: 15px; }
+    .swatch-meta span { font-size: 12px; color: var(--muted); }
+
+    /* 5-Screen Row */
+    .screens-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+    .screen-col { text-align: center; }
+    .screen-col .mini-phone {
+      background: #14221D;
+      padding: 7px;
+      border-radius: 26px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 26px rgba(8, 75, 55, 0.14);
+    }
+    .screen-col img { width: 100%; display: block; border-radius: 20px; }
+    .screen-col strong { display: block; font-size: 16px; margin-bottom: 4px; }
+    .screen-col span { font-size: 13px; color: var(--muted); }
+
+    /* Before / After */
+    .ba-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .ba-before { background: #FEE2E2; color: #991B1B; }
+    .ba-after { background: #DCFCE7; color: #065F46; }
+  </style>
+</head>
+<body>
+  <div class="helper-bar">
+    <strong>Behance 1400px Presentation Boards — Wi-Fi Location Optimizer (WLO)</strong>
+    <span>Mẹo: Mở file này trên Chrome (zoom 100%) và chụp từng khung trắng/xanh bên dưới để đăng lên Behance!</span>
+  </div>
+
+  <!-- BOARD 1: COVER -->
+  <section class="board board-dark">
+    <div class="cover-grid">
+      <div>
+        <span class="overline">Product Design Case Study · Assignment 2 (CO3043)</span>
+        <h1>Wi-Fi Location Optimizer (WLO)</h1>
+        <p class="lead">
+          Find your strongest Wi-Fi spot in 3 seconds — Zero Friction, Use-Case Aware Scoring, and Real OpenStreetMap GPS.<br />
+          <em>Tìm góc Wi-Fi mạnh nhất chỉ trong 3 giây cho Làm việc, Họp video, Chơi game &amp; Thư giãn.</em>
+        </p>
+        <div class="pill-row">
+          <span class="pill">Android Native · Jetpack Compose</span>
+          <span class="pill">Light Emerald Design System</span>
+          <span class="pill">WCAG AA · 48dp Touch Targets</span>
+          <span class="pill">Usability Tested (N = 3+)</span>
+        </div>
+        <p style="font-size:14px; color:rgba(255,255,255,0.82); margin:0;">
+          Team: Nguyễn Song Minh Luân · Nguyễn Hoàng Nhật Thiên · Nguyễn Hà Viết Thống · Nguyễn Thị Kim Loan · Võ Đức Cao Thượng
+        </p>
+      </div>
+      <div class="cover-phones">
+        <div class="mockup"><img src="assets/anh1.png" alt="Home screen" /></div>
+        <div class="mockup offset"><img src="assets/anh3.png" alt="Measure screen" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD 2: PROBLEM & RESEARCH -->
+  <section class="board">
+    <span class="overline">01 · Problem &amp; User Research / Vấn đề &amp; Nghiên cứu người dùng</span>
+    <h2>Why students struggle to find stable Wi-Fi in the same room</h2>
+    <p class="lead">
+      Survey with 30+ dormitory students and WFH users showed that existing Wi-Fi analyzers are built for engineers — leaving everyday users to relocate by guesswork.
+    </p>
+    <div class="grid-3">
+      <div class="card">
+        <span class="big-num">87%</span>
+        <h3>Frequent Connection Drops</h3>
+        <p>Experience blurry Zoom/Meet calls or sudden ping spikes inside dormitories, shared rentals, and cafés.</p>
+      </div>
+      <div class="card">
+        <span class="big-num">73%</span>
+        <h3>Relocate by Guesswork</h3>
+        <p>Move between desk, bed, and window without quantitative data to verify which spot is actually better.</p>
+      </div>
+      <div class="card">
+        <span class="big-num">61%</span>
+        <h3>Cannot Decode Raw dBm</h3>
+        <p>Technical tools display dense dBm graphs without telling users whether a spot is ready for Gaming or Video Calls.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD 3: DESIGN SYSTEM -->
+  <section class="board">
+    <span class="overline">02 · Design System / Hệ thống thiết kế Light Emerald</span>
+    <h2>Built for clarity, outdoor legibility, and Android ergonomics</h2>
+    <p class="lead">
+      Token-driven Light Emerald palette verified for WCAG AA contrast (&ge; 4.5:1), Outfit + Work Sans typography, and strict 48dp minimum touch targets.
+    </p>
+    <div class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#0E6C50;"></div>
+        <div class="swatch-meta"><strong>Primary Emerald</strong><span>#0E6C50 · Brand &amp; CTA</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#084B37;"></div>
+        <div class="swatch-meta"><strong>Deep Forest</strong><span>#084B37 · Hero &amp; Gauge</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#28C78E;"></div>
+        <div class="swatch-meta"><strong>Accent Mint</strong><span>#28C78E · Signal Active</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#DF9A3B;"></div>
+        <div class="swatch-meta"><strong>Warning Amber</strong><span>#DF9A3B · Medium Score</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#F6F9F7; border-bottom:1px solid #DCE7E1;"></div>
+        <div class="swatch-meta"><strong>Mint Canvas</strong><span>#F6F9F7 · App Surface</span></div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Typography Hierarchy</h3>
+        <p><strong>Outfit</strong> for crisp geometric headlines &amp; score readouts; <strong>Work Sans</strong> for high-legibility body copy and telemetry rows.</p>
+      </div>
+      <div class="card">
+        <h3>WCAG AA Contrast</h3>
+        <p>Primary text <strong>16.8:1</strong> (`#111C18`), secondary <strong>7.2:1</strong> (`#4A5852`), muted captions <strong>5.4:1</strong> (`#5D6B65`).</p>
+      </div>
+      <div class="card">
+        <h3>Mobile Ergonomics</h3>
+        <p>8dp spacing rhythm, <strong>48dp &times; 48dp</strong> touch targets, Android 15 Edge-to-Edge Safe Areas, and thumb-zone bottom navigation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD 4: 5 CORE SCREENS -->
+  <section class="board">
+    <span class="overline">03 · Core Application Screens / 5 Màn hình cốt lõi</span>
+    <h2>Complete MVP experience across 5 cohesive tabs</h2>
+    <p class="lead">
+      Every screen supports realistic network telemetry, permission recovery, empty states, and seamless cross-tab navigation.
+    </p>
+    <div class="screens-row">
+      <div class="screen-col">
+        <div class="mini-phone"><img src="assets/anh1.png" alt="Trang chủ" /></div>
+        <strong>01. Home / Trang chủ</strong>
+        <span>Area score, 4 needs &amp; 1-tap CTA</span>
+      </div>
+      <div class="screen-col">
+        <div class="mini-phone"><img src="assets/anh2.png" alt="Bản đồ Wi-Fi" /></div>
+        <strong>02. Wi-Fi Map / Bản đồ</strong>
+        <span>OpenStreetMap, GPS &amp; pins</span>
+      </div>
+      <div class="screen-col">
+        <div class="mini-phone"><img src="assets/anh3.png" alt="Đo chất lượng mạng" /></div>
+        <strong>03. Measure / Đo mạng</strong>
+        <span>Live gauge &amp; TCP latency</span>
+      </div>
+      <div class="screen-col">
+        <div class="mini-phone"><img src="assets/anh4.png" alt="Địa điểm đã lưu" /></div>
+        <strong>04. Saved / Đã lưu</strong>
+        <span>Bookmarks &amp; session compare</span>
+      </div>
+      <div class="screen-col">
+        <div class="mini-phone"><img src="assets/anh5.png" alt="Cá nhân" /></div>
+        <strong>05. Profile / Cá nhân</strong>
+        <span>Contributor level &amp; privacy</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD 5: USABILITY TESTING & ITERATION -->
+  <section class="board">
+    <span class="overline">04 · Usability Testing &amp; Iteration / Kiểm thử &amp; Cải tiến thiết kế</span>
+    <h2>Evidence-driven improvements from external user testing (N = 3+)</h2>
+    <p class="lead">
+      Observing real participants complete core tasks uncovered contrast, touch-target, and map-overlap issues — all resolved in Iteration 2.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="ba-tag ba-before">Before Iteration / Trước cải tiến</span>
+        <h3>4 Friction Points Observed</h3>
+        <p>
+          &bull; Muted text (`#9AA5A0`, 2.56:1) looked faint in bright rooms.<br />
+          &bull; Bookmark (`32dp`) &amp; Map Recenter (`42dp`) caused mis-taps.<br />
+          &bull; Lower map pin (`78`) was partially hidden behind the preview card.<br />
+          &bull; Notification bell &amp; Privacy row gave no feedback on tap.
+        </p>
+      </div>
+      <div class="card" style="border:2px solid var(--primary);">
+        <span class="ba-tag ba-after">After Iteration / Sau cải tiến</span>
+        <h3>Verified Fixes Applied to Design &amp; App</h3>
+        <p>
+          &bull; Upgraded muted text to `#5D6B65` (<strong>5.4:1 WCAG AA</strong>).<br />
+          &bull; Standardized all interactive controls to <strong>&ge; 48dp</strong>.<br />
+          &bull; Added map camera offset so selected pins stay unobstructed.<br />
+          &bull; Added interactive Notifications BottomSheet, Privacy Dialog &amp; live radar pulse.
+        </p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
