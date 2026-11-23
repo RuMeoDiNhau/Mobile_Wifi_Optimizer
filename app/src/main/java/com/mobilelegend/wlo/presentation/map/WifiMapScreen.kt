@@ -107,11 +107,17 @@ fun WifiMapScreen(
     var mapViewRef by remember { mutableStateOf<MapView?>(null) }
     var showDemo by remember { mutableStateOf(false) }
     var pendingLocationFocus by remember { mutableStateOf<Long?>(null) }
+    // ADDED: Lưu chữ ký lần vẽ overlay gần nhất để không xóa/vẽ lại ghim mỗi 1 giây khi ageMillis tăng
+    var lastOverlaySignature by remember { mutableStateOf<Any?>(null) }
 
-    // Khởi tạo cấu hình User-Agent cho OSMdroid
+    // CHANGED: Load OSMdroid cache đúng chuẩn Android 10+ và tự bay camera về GPS thật ngay khi mở tab Bản đồ
     LaunchedEffect(Unit) {
+        Configuration.getInstance().load(
+            context,
+            context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE)
+        )
         Configuration.getInstance().userAgentValue = context.packageName
-        onRefreshUserLocation()
+        pendingLocationFocus = onRefreshUserLocation()
     }
 
     val content = remember(places, searchQuery, selectedFilter, showDemo, selectedPlaceId) {
@@ -259,6 +265,10 @@ fun WifiMapScreen(
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
+                    Configuration.getInstance().load(
+                        ctx,
+                        ctx.getSharedPreferences("osmdroid", Context.MODE_PRIVATE)
+                    )
                     Configuration.getInstance().userAgentValue = ctx.packageName
                     MapView(ctx).apply {
                         setTileSource(TileSourceFactory.MAPNIK)
@@ -278,14 +288,33 @@ fun WifiMapScreen(
                         )
                         overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(softMintMatrix))
 
-                        controller.setZoom(16.5)
-                        controller.setCenter(if (userLocation.isRealFix) GeoPoint(userLocation.latitude, userLocation.longitude)
-                            else GeoPoint(DEFAULT_MAP_LAT, DEFAULT_MAP_LON))
+                        controller.setZoom(16.3)
+                        controller.setCenter(
+                            if (userLocation.isRealFix) {
+                                GeoPoint(
+                                    userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
+                                    userLocation.longitude
+                                )
+                            } else {
+                                GeoPoint(DEFAULT_MAP_LAT, DEFAULT_MAP_LON)
+                            }
+                        )
                         onResume()
                         mapViewRef = this
                     }
                 },
                 update = { mapView ->
+                    // CHANGED: Chỉ cập nhật lại overlays khi tọa độ GPS, danh sách điểm hoặc ghim chọn thực sự thay đổi
+                    val overlaySignature = listOf(
+                        userLocation.isRealFix,
+                        userLocation.latitude,
+                        userLocation.longitude,
+                        filteredPlaces,
+                        selectedPlace?.id
+                    )
+                    if (lastOverlaySignature == overlaySignature) return@AndroidView
+                    lastOverlaySignature = overlaySignature
+
                     mapView.overlays.clear()
 
                     // 1. Marker chấm xanh định vị GPS thật của người dùng
@@ -296,7 +325,14 @@ fun WifiMapScreen(
                             icon = createUserGpsDotDrawable(context)
                             title = userLocation.statusText
                             setOnMarkerClickListener { _, _ ->
-                                mapView.controller.animateTo(position, 17.0, 500L)
+                                mapView.controller.animateTo(
+                                    GeoPoint(
+                                        position.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
+                                        position.longitude
+                                    ),
+                                    16.5,
+                                    500L
+                                )
                                 true
                             }
                         }
@@ -326,7 +362,14 @@ fun WifiMapScreen(
                             title = if (place.isDemo) "Minh họa: ${place.name}" else place.name
                             setOnMarkerClickListener { _, _ ->
                                 selectedPlaceId = place.id
-                                mapView.controller.animateTo(position, 16.8, 500L)
+                                mapView.controller.animateTo(
+                                    GeoPoint(
+                                        position.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
+                                        position.longitude
+                                    ),
+                                    16.3,
+                                    500L
+                                )
                                 true
                             }
                         }
