@@ -77,15 +77,7 @@ class ReverseGeocoder(context: Context) {
             fetchAddress(latitude, longitude)
         } ?: return null
 
-        val formatted = formatResolvedAddress(
-            subThoroughfare = address.subThoroughfare,
-            thoroughfare = address.thoroughfare,
-            subLocality = address.subLocality,
-            subAdminArea = address.subAdminArea,
-            locality = address.locality,
-            adminArea = address.adminArea
-        ) ?: address.getAddressLine(0)?.trim()?.takeIf { it.isNotEmpty() }
-
+        val formatted = address.toReadableLabel()
         if (formatted != null) {
             cache[key] = formatted
         }
@@ -102,17 +94,18 @@ class ReverseGeocoder(context: Context) {
         } ?: return null
 
         if (!address.hasLatitude() || !address.hasLongitude()) return null
-        val label = formatResolvedAddress(
-            subThoroughfare = address.subThoroughfare,
-            thoroughfare = address.thoroughfare,
-            subLocality = address.subLocality,
-            subAdminArea = address.subAdminArea,
-            locality = address.locality,
-            adminArea = address.adminArea
-        ) ?: address.getAddressLine(0)?.trim()?.takeIf { it.isNotEmpty() } ?: normalized
-
+        val label = address.toReadableLabel() ?: normalized
         return SearchedMapLocation(label, address.latitude, address.longitude)
     }
+
+    private fun Address.toReadableLabel(): String? = formatResolvedAddress(
+        subThoroughfare = subThoroughfare,
+        thoroughfare = thoroughfare,
+        subLocality = subLocality,
+        subAdminArea = subAdminArea,
+        locality = locality,
+        adminArea = adminArea
+    ) ?: getAddressLine(0)?.trim()?.takeIf { it.isNotEmpty() }
 
     private suspend fun fetchByName(query: String): Address? {
         val geocoder = Geocoder(appContext, Locale("vi", "VN"))

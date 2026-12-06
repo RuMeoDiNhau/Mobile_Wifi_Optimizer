@@ -35,7 +35,6 @@ class DeviceLocationProvider(context: Context, permissionHelper: PermissionHelpe
     fun getCurrentLocation(): UserGeoCoordinate = controller.currentLocation()
     fun setForeground(active: Boolean) = controller.setForeground(active)
     fun requestSingleUpdate(onUpdated: (UserGeoCoordinate) -> Unit) = controller.request(onUpdated)
-    fun cancelLocationUpdate() = controller.cancel()
 }
 
 @SuppressLint("MissingPermission")

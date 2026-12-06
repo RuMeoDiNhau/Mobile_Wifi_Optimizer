@@ -1,16 +1,8 @@
 package com.mobilelegend.wlo.presentation.map
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color as AndroidColor
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
-import android.graphics.Path as AndroidPath
-import android.graphics.RectF
-import android.graphics.Typeface
-import android.graphics.drawable.BitmapDrawable
+import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -49,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -127,7 +120,14 @@ fun WifiMapScreen(
     var mapLayerStyle by remember { mutableStateOf(MapLayerStyle.STREET) }
     var isFollowingUser by remember { mutableStateOf(true) }
     var searchedLocation by remember { mutableStateOf<SearchedMapLocation?>(null) }
-    var isProgrammaticMove by remember { mutableStateOf(false) }
+    // CHANGED: Dùng cửa sổ thời gian thay cho boolean để không bị onScroll của animateTo (async 550-650ms) tắt oan Follow-Me
+    var ignoreScrollUntilMs by remember { mutableLongStateOf(0L) }
+    val animateCameraTo: (MapView?, GeoPoint, Double, Long) -> Unit = { mv, target, zoom, durationMs ->
+        if (mv != null) {
+            ignoreScrollUntilMs = SystemClock.elapsedRealtime() + durationMs + 150L
+            mv.controller.animateTo(target, zoom, durationMs)
+        }
+    }
     // ADDED: Lưu chữ ký lần vẽ overlay gần nhất để không xóa/vẽ lại ghim mỗi 1 giây khi ageMillis tăng
     var lastOverlaySignature by remember { mutableStateOf<Any?>(null) }
 
@@ -152,13 +152,12 @@ fun WifiMapScreen(
         selectedPlaceId = selectedPlace?.id
         selectedPlace?.let {
             isFollowingUser = false
-            isProgrammaticMove = true
-            mapViewRef?.controller?.animateTo(
+            animateCameraTo(
+                mapViewRef,
                 GeoPoint(it.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, it.longitude),
                 16.3,
                 550L
             )
-            isProgrammaticMove = false
         }
     }
     // ADDED: Đổi lớp bản đồ Carto Voyager <-> OSM Chi tiết mượt mà
@@ -172,14 +171,12 @@ fun WifiMapScreen(
     // ADDED: Chế độ Follow-Me tự động bám theo chấm xanh GPS khi tọa độ thật thay đổi
     LaunchedEffect(isFollowingUser, userLocation.isRealFix, userLocation.latitude, userLocation.longitude, mapViewRef) {
         if (!isFollowingUser || !userLocation.isRealFix) return@LaunchedEffect
-        val mv = mapViewRef ?: return@LaunchedEffect
-        isProgrammaticMove = true
-        mv.controller.animateTo(
+        animateCameraTo(
+            mapViewRef,
             GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
             16.5,
             550L
         )
-        isProgrammaticMove = false
     }
     LaunchedEffect(pendingLocationFocus, locationRequest, userLocation, mapViewRef) {
         val mapView = mapViewRef
@@ -191,13 +188,12 @@ fun WifiMapScreen(
         if (locationRequest.id == requestedId && locationRequest.status == LocationRequestStatus.UPDATED &&
             userLocation.isRealFix) {
             if (mapView == null) return@LaunchedEffect
-            isProgrammaticMove = true
-            mapView.controller.animateTo(
+            animateCameraTo(
+                mapView,
                 GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
                 16.5,
                 650L
             )
-            isProgrammaticMove = false
         }
         pendingLocationFocus = null
     }
@@ -274,13 +270,12 @@ fun WifiMapScreen(
                         if (found != null) {
                             searchedLocation = found
                             isFollowingUser = false
-                            isProgrammaticMove = true
-                            mapViewRef?.controller?.animateTo(
+                            animateCameraTo(
+                                mapViewRef,
                                 GeoPoint(found.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, found.longitude),
                                 16.5,
                                 600L
                             )
-                            isProgrammaticMove = false
                         }
                     }
                 } else {
@@ -373,10 +368,16 @@ fun WifiMapScreen(
                         minZoomLevel = 4.0
                         maxZoomLevel = 19.5
 
-                        // ADDED: Nhả Follow-Me khi người dùng tự kéo bản đồ bằng tay
+                        // ADDED: Nhả Follow-Me chỉ khi người dùng tự kéo bản đồ ngoài cửa sổ animation camera
                         addMapListener(object : MapListener {
                             override fun onScroll(event: ScrollEvent?): Boolean {
-                                if (!isProgrammaticMove && event != null && (event.x != 0 || event.y != 0)) {
+                                if (event != null && shouldReleaseFollowOnScroll(
+                                        SystemClock.elapsedRealtime(),
+                                        ignoreScrollUntilMs,
+                                        event.x,
+                                        event.y
+                                    )
+                                ) {
                                     isFollowingUser = false
                                 }
                                 return false
@@ -437,8 +438,8 @@ fun WifiMapScreen(
                             title = resolvedAddress ?: userLocation.statusText
                             setOnMarkerClickListener { _, _ ->
                                 isFollowingUser = true
-                                isProgrammaticMove = true
-                                mapView.controller.animateTo(
+                                animateCameraTo(
+                                    mapView,
                                     GeoPoint(
                                         position.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
                                         position.longitude
@@ -446,7 +447,6 @@ fun WifiMapScreen(
                                     16.5,
                                     500L
                                 )
-                                isProgrammaticMove = false
                                 true
                             }
                         }
@@ -568,8 +568,8 @@ fun WifiMapScreen(
                             searchedLocation = null
                             pendingLocationFocus = onRefreshUserLocation()
                             if (userLocation.isRealFix) {
-                                isProgrammaticMove = true
-                                mapViewRef?.controller?.animateTo(
+                                animateCameraTo(
+                                    mapViewRef,
                                     GeoPoint(
                                         userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
                                         userLocation.longitude
@@ -577,7 +577,6 @@ fun WifiMapScreen(
                                     16.5,
                                     550L
                                 )
-                                isProgrammaticMove = false
                             }
                         },
                     shape = RoundedCornerShape(15.dp),
@@ -793,141 +792,4 @@ fun WifiMapScreen(
             }
         }
     }
-}
-
-/**
- * Tạo Drawable chấm tròn xanh định vị GPS của người dùng có vòng hào quang mờ.
- */
-private fun createUserGpsDotDrawable(context: Context): BitmapDrawable {
-    val density = context.resources.displayMetrics.density
-    val sizePx = (44f * density).toInt().coerceAtLeast(44)
-    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-    val canvas = AndroidCanvas(bitmap)
-    val cx = sizePx / 2f
-    val cy = sizePx / 2f
-
-    val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = AndroidColor.argb(46, 59, 130, 246)
-        style = Paint.Style.FILL
-    }
-    canvas.drawCircle(cx, cy, sizePx * 0.48f, haloPaint)
-
-    val whiteRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = AndroidColor.WHITE
-        style = Paint.Style.FILL
-    }
-    canvas.drawCircle(cx, cy, sizePx * 0.23f, whiteRingPaint)
-
-    val blueDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = AndroidColor.rgb(37, 99, 235)
-        style = Paint.Style.FILL
-    }
-    canvas.drawCircle(cx, cy, sizePx * 0.15f, blueDotPaint)
-
-    return BitmapDrawable(context.resources, bitmap)
-}
-
-/**
- * Tạo Drawable ghim giọt nước (Teardrop Marker) hiển thị điểm số Wi-Fi sắc nét trên MapView.
- */
-private fun createTeardropPinDrawable(
-    context: Context,
-    score: Int,
-    fillColor: Int,
-    isSelected: Boolean
-): BitmapDrawable {
-    val density = context.resources.displayMetrics.density
-    val dpSize = if (isSelected) 60f else 48f
-    val sizePx = (dpSize * density).toInt().coerceAtLeast(48)
-    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-    val canvas = AndroidCanvas(bitmap)
-
-    val w = sizePx.toFloat()
-    val h = sizePx.toFloat()
-    val cx = w / 2f
-    val cy = h * 0.43f
-    val r = w * 0.40f
-
-    val path = AndroidPath().apply {
-        moveTo(cx, h * 0.93f)
-        cubicTo(
-            cx - r * 0.55f, h * 0.77f,
-            cx - r, cy + r * 0.35f,
-            cx - r, cy
-        )
-        cubicTo(
-            cx - r, cy - r * 0.56f,
-            cx - r * 0.56f, cy - r,
-            cx, cy - r
-        )
-        cubicTo(
-            cx + r * 0.56f, cy - r,
-            cx + r, cy - r * 0.56f,
-            cx + r, cy
-        )
-        cubicTo(
-            cx + r, cy + r * 0.35f,
-            cx + r * 0.55f, h * 0.77f,
-            cx, h * 0.93f
-        )
-        close()
-    }
-
-    // Đổ bóng nhẹ dưới ghim
-    val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = AndroidColor.argb(36, 0, 0, 0)
-        style = Paint.Style.FILL
-    }
-    canvas.save()
-    canvas.translate(0f, 2f * density)
-    canvas.drawPath(path, shadowPaint)
-    canvas.restore()
-
-    // Tô nền màu ghim
-    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = fillColor
-        style = Paint.Style.FILL
-    }
-    canvas.drawPath(path, fillPaint)
-
-    // Viền trắng bao ngoài
-    val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = AndroidColor.WHITE
-        style = Paint.Style.STROKE
-        strokeWidth = (if (isSelected) 3.2f else 2.5f) * density
-    }
-    canvas.drawPath(path, borderPaint)
-
-    // Vẽ biểu tượng sóng Wi-Fi nhỏ phía trên điểm số nếu ghim đang được chọn
-    if (isSelected) {
-        val wifiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.WHITE
-            style = Paint.Style.STROKE
-            strokeWidth = 1.6f * density
-            strokeCap = Paint.Cap.ROUND
-        }
-        val wifiCenterY = cy - r * 0.24f
-        val arc1 = RectF(cx - 6f * density, wifiCenterY - 5f * density, cx + 6f * density, wifiCenterY + 7f * density)
-        val arc2 = RectF(cx - 3.5f * density, wifiCenterY - 2.5f * density, cx + 3.5f * density, wifiCenterY + 4.5f * density)
-        canvas.drawArc(arc1, 225f, 90f, false, wifiPaint)
-        canvas.drawArc(arc2, 225f, 90f, false, wifiPaint)
-
-        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = AndroidColor.WHITE
-            style = Paint.Style.FILL
-        }
-        canvas.drawCircle(cx, wifiCenterY + 2.2f * density, 1.2f * density, dotPaint)
-    }
-
-    // Vẽ điểm số ở giữa ghim
-    val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = AndroidColor.WHITE
-        textSize = (if (isSelected) 13.5f else 12f) * density
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        textAlign = Paint.Align.CENTER
-    }
-    val textOffsetY = if (isSelected) cy + r * 0.36f else cy + r * 0.22f
-    canvas.drawText(score.toString(), cx, textOffsetY, textPaint)
-
-    return BitmapDrawable(context.resources, bitmap)
 }

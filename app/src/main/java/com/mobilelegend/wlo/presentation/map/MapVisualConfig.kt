@@ -61,3 +61,13 @@ fun clampAccuracyRadiusMeters(accuracyMeters: Float?): Double? {
     val valid = accuracyMeters?.takeIf { it.isFinite() && it > 0f } ?: return null
     return valid.toDouble().coerceIn(5.0, 250.0)
 }
+
+/**
+ * ADDED: Chỉ nhả chế độ Follow-Me khi người dùng tự kéo bản đồ ngoài cửa sổ thời gian animation camera.
+ */
+fun shouldReleaseFollowOnScroll(
+    nowMs: Long,
+    ignoreUntilMs: Long,
+    dx: Int,
+    dy: Int
+): Boolean = nowMs >= ignoreUntilMs && (dx != 0 || dy != 0)

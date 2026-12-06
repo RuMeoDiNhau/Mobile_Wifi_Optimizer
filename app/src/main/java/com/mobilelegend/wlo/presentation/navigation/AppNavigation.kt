@@ -17,11 +17,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.navArgument
 import com.mobilelegend.wlo.core.permissions.PermissionHelper
 import com.mobilelegend.wlo.data.sensor.DeviceLocationProvider
 import com.mobilelegend.wlo.data.sensor.LocationRequestStatus
@@ -41,14 +39,10 @@ import com.mobilelegend.wlo.presentation.components.WifiPlaceItem
 import com.mobilelegend.wlo.presentation.components.WloBottomNavigationBar
 import com.mobilelegend.wlo.presentation.home.HomeScreen
 import com.mobilelegend.wlo.presentation.home.latestMeasurementForNeed
-import com.mobilelegend.wlo.presentation.live_radar.LiveRadarScreen
 import com.mobilelegend.wlo.presentation.live_radar.LiveRadarViewModel
 import com.mobilelegend.wlo.presentation.map.WifiMapScreen
-import com.mobilelegend.wlo.presentation.measure_and_result.MeasureScreen
-import com.mobilelegend.wlo.presentation.measure_and_result.MeasureStatus
 import com.mobilelegend.wlo.presentation.measure_and_result.MeasureViewModel
 import com.mobilelegend.wlo.presentation.measure_and_result.NetworkMeasureScreen
-import com.mobilelegend.wlo.presentation.measure_and_result.ResultScreen
 import com.mobilelegend.wlo.presentation.profile.ProfileScreen
 import com.mobilelegend.wlo.presentation.saved.SavedPlacesScreen
 import com.mobilelegend.wlo.presentation.theme.AppBackground
@@ -104,8 +98,7 @@ fun AppNavigation(
     DisposableEffect(navController, measureViewModel) {
         var previousRoute = navController.currentDestination?.route
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
-            val leavingMeasurement = previousRoute == Screen.NetworkMeasure.route ||
-                previousRoute == Screen.MeasureBenchmark.route
+            val leavingMeasurement = previousRoute == Screen.NetworkMeasure.route
             if (leavingMeasurement && destination.route != previousRoute) {
                 measureViewModel.cancelBenchmark()
             }
@@ -290,64 +283,6 @@ fun AppNavigation(
                     onOpenAppSettings = onOpenAppSettings,
                     onNotificationClick = { showNotificationsSheet = true }
                 )
-            }
-
-            // Các route phụ trợ tương thích ngược
-            composable(Screen.LiveRadar.route) {
-                LiveRadarScreen(
-                    viewModel = liveRadarViewModel,
-                    onNavigateToBenchmark = {
-                        val category = liveRadarViewModel.uiState.value.selectedCategory
-                        navController.navigate(Screen.MeasureBenchmark.createRoute(category.name))
-                        startCurrentNetworkMeasurement()
-                    },
-                    onOpenLocationSettings = onOpenLocationSettings,
-                    onOpenAppSettings = onOpenAppSettings,
-                    onOpenWifiSettings = onOpenWifiSettings,
-                    readiness = readiness
-                )
-            }
-
-            composable(
-                route = Screen.MeasureBenchmark.route,
-                arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
-            ) {
-                // The legacy path remains routable; a restored path must not reset the shared selection.
-                MeasureScreen(
-                    radarNotice = { RadarObservationNotice(radarState, liveRadarViewModel::refreshHardwareStatus) },
-                    category = if (measureState.isBenchmarkRunning) measureState.selectedCategory
-                        else radarState.selectedCategory,
-                    viewModel = measureViewModel,
-                    onStartMeasurement = startCurrentNetworkMeasurement,
-                    readiness = readiness,
-                    onOpenAppSettings = onOpenAppSettings,
-                    onOpenLocationSettings = onOpenLocationSettings,
-                    onOpenWifiSettings = onOpenWifiSettings,
-                    onBenchmarkCompleted = {
-                        if (navController.currentDestination?.route == Screen.MeasureBenchmark.route) {
-                            navController.navigate(Screen.Result.route) {
-                                popUpTo(Screen.MeasureBenchmark.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-                    },
-                    onBackToRadar = {
-                        navController.popBackStack()
-                    }
-                )
-            }
-
-            composable(Screen.Result.route) {
-                val completedScore = (measureState.status as? MeasureStatus.Completed)?.score
-                if (completedScore != null) {
-                    ResultScreen(
-                        score = completedScore,
-                        viewModel = measureViewModel,
-                        onBackToRadar = {
-                            navigateToTab(Screen.Home)
-                        }
-                    )
-                }
             }
         }
     }
