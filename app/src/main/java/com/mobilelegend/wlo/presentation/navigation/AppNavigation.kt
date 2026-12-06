@@ -24,6 +24,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.mobilelegend.wlo.core.permissions.PermissionHelper
 import com.mobilelegend.wlo.data.sensor.DeviceLocationProvider
+import com.mobilelegend.wlo.data.sensor.LocationRequestStatus
+import com.mobilelegend.wlo.data.sensor.ReverseGeocoder
+import com.mobilelegend.wlo.data.sensor.coordinateCacheKey
 import com.mobilelegend.wlo.presentation.components.placesWithDistances
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -64,11 +67,14 @@ fun AppNavigation(
     val locationProvider = remember(context) {
         DeviceLocationProvider(context, PermissionHelper(context))
     }
+    // ADDED: ReverseGeocoder dịch tọa độ thật sang tên đường/quận (cache ~110m, an toàn khi offline)
+    val reverseGeocoder = remember(context) { ReverseGeocoder(context) }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Home.route
 
     var userLocation by remember { mutableStateOf(locationProvider.getCurrentLocation()) }
+    var resolvedAddress by remember { mutableStateOf<String?>(null) }
     val locationRequest by locationProvider.requestState.collectAsStateWithLifecycle()
     var demoPlaces by remember { mutableStateOf(DefaultWifiPlaces) }
     var inspectedPlace by remember { mutableStateOf<WifiPlaceItem?>(null) }
@@ -131,7 +137,16 @@ fun AppNavigation(
             try {
                 refreshUserLocation()
                 while (isActive) {
-                    userLocation = locationProvider.getCurrentLocation()
+                    val latest = locationProvider.getCurrentLocation()
+                    userLocation = latest
+                    // ADDED: Tự động làm mới vị trí định kỳ (mỗi ~25s) khi đang mở Bản đồ để chấm xanh luôn tươi như Google Maps
+                    val onMapScreen = navController.currentDestination?.route == Screen.WifiMap.route
+                    val needsRefresh = !latest.isRealFix || (latest.ageMillis ?: 0L) >= 25_000L
+                    if (onMapScreen && needsRefresh &&
+                        locationProvider.requestState.value.status != LocationRequestStatus.REQUESTING
+                    ) {
+                        refreshUserLocation()
+                    }
                     delay(1000L)
                 }
             } finally {
@@ -140,6 +155,16 @@ fun AppNavigation(
         }
     }
     DisposableEffect(locationProvider) { onDispose { locationProvider.setForeground(false) } }
+
+    // ADDED: Giải mã địa chỉ thật mỗi khi tọa độ thay đổi sang ô mới (~110m), tránh spam Geocoder mỗi giây
+    val locationBucketKey = if (userLocation.isRealFix) {
+        coordinateCacheKey(userLocation.latitude, userLocation.longitude)
+    } else null
+    LaunchedEffect(locationBucketKey) {
+        resolvedAddress = if (locationBucketKey != null) {
+            reverseGeocoder.resolve(userLocation.latitude, userLocation.longitude)
+        } else null
+    }
 
     val navigateToTab: (Screen) -> Unit = { targetScreen ->
         navController.navigate(targetScreen.route) {
@@ -212,6 +237,12 @@ fun AppNavigation(
                         inspectedPlace = place
                         navigateToTab(Screen.NetworkMeasure)
                     },
+                    resolvedAddress = resolvedAddress,
+                    onMeasureHere = {
+                        navigateToTab(Screen.NetworkMeasure)
+                        startCurrentNetworkMeasurement()
+                    },
+                    onSearchAddress = { query -> reverseGeocoder.searchAddress(query) },
                     onNotificationClick = { showNotificationsSheet = true }
                 )
             }

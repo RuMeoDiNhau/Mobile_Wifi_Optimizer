@@ -87,6 +87,9 @@ dependencies {
     // OpenStreetMap (OSMdroid) cho Bản đồ Wi-Fi thực tế
     implementation("org.osmdroid:osmdroid-android:6.1.18")
 
+    // ADDED: Google Play Services Fused Location cho định vị thật chính xác trong nhà & ngoài trời
+    implementation("com.google.android.gms:play-services-location:21.2.0")
+
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
 

@@ -34,9 +34,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,7 +51,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +73,8 @@ import com.mobilelegend.wlo.data.sensor.LocationRequestState
 import com.mobilelegend.wlo.data.sensor.LocationRequestStatus
 import com.mobilelegend.wlo.data.sensor.DEFAULT_MAP_LAT
 import com.mobilelegend.wlo.data.sensor.DEFAULT_MAP_LON
+import com.mobilelegend.wlo.data.sensor.SearchedMapLocation
+import com.mobilelegend.wlo.data.sensor.formatCoordinatePair
 import com.mobilelegend.wlo.presentation.components.AppTopHeader
 import com.mobilelegend.wlo.presentation.components.WifiPlaceItem
 import com.mobilelegend.wlo.presentation.components.WloSearchBar
@@ -81,11 +90,14 @@ import com.mobilelegend.wlo.presentation.theme.TextMuted
 import com.mobilelegend.wlo.presentation.theme.TextPrimary
 import com.mobilelegend.wlo.presentation.theme.TextSecondary
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.events.MapListener
+import org.osmdroid.events.ScrollEvent
+import org.osmdroid.events.ZoomEvent
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polygon
 
 // ADDED: Offset tâm camera xuống dưới nhẹ để ghim được chọn hiển thị thoáng ở nửa trên, không bị thẻ đáy che khuất
 private const val MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET = -0.0014
@@ -97,16 +109,25 @@ fun WifiMapScreen(
     locationRequest: LocationRequestState,
     onRefreshUserLocation: () -> Long?,
     onInspectPlace: (WifiPlaceItem) -> Unit,
+    resolvedAddress: String? = null,
+    onMeasureHere: () -> Unit = {},
+    onSearchAddress: suspend (String) -> SearchedMapLocation? = { null },
     onNotificationClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(MapFilterChip.ALL) }
     var selectedPlaceId by remember { mutableStateOf<String?>(null) }
     var mapViewRef by remember { mutableStateOf<MapView?>(null) }
     var showDemo by remember { mutableStateOf(false) }
     var pendingLocationFocus by remember { mutableStateOf<Long?>(null) }
+    // ADDED: Trạng thái Google-Maps-style (lớp bản đồ đường phố/vệ tinh, Follow-Me bám vị trí, kết quả tìm địa chỉ thật)
+    var mapLayerStyle by remember { mutableStateOf(MapLayerStyle.STREET) }
+    var isFollowingUser by remember { mutableStateOf(true) }
+    var searchedLocation by remember { mutableStateOf<SearchedMapLocation?>(null) }
+    var isProgrammaticMove by remember { mutableStateOf(false) }
     // ADDED: Lưu chữ ký lần vẽ overlay gần nhất để không xóa/vẽ lại ghim mỗi 1 giây khi ageMillis tăng
     var lastOverlaySignature by remember { mutableStateOf<Any?>(null) }
 
@@ -130,12 +151,35 @@ fun WifiMapScreen(
     LaunchedEffect(selectedPlace?.id, selectedPlace?.latitude, selectedPlace?.longitude, mapViewRef) {
         selectedPlaceId = selectedPlace?.id
         selectedPlace?.let {
+            isFollowingUser = false
+            isProgrammaticMove = true
             mapViewRef?.controller?.animateTo(
                 GeoPoint(it.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, it.longitude),
                 16.3,
                 550L
             )
+            isProgrammaticMove = false
         }
+    }
+    // ADDED: Đổi lớp bản đồ Carto Voyager <-> OSM Chi tiết mượt mà
+    LaunchedEffect(mapLayerStyle, mapViewRef) {
+        mapViewRef?.let { mv ->
+            mv.setTileSource(tileSourceFor(mapLayerStyle))
+            mv.overlayManager.tilesOverlay.setColorFilter(null)
+            mv.invalidate()
+        }
+    }
+    // ADDED: Chế độ Follow-Me tự động bám theo chấm xanh GPS khi tọa độ thật thay đổi
+    LaunchedEffect(isFollowingUser, userLocation.isRealFix, userLocation.latitude, userLocation.longitude, mapViewRef) {
+        if (!isFollowingUser || !userLocation.isRealFix) return@LaunchedEffect
+        val mv = mapViewRef ?: return@LaunchedEffect
+        isProgrammaticMove = true
+        mv.controller.animateTo(
+            GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
+            16.5,
+            550L
+        )
+        isProgrammaticMove = false
     }
     LaunchedEffect(pendingLocationFocus, locationRequest, userLocation, mapViewRef) {
         val mapView = mapViewRef
@@ -147,11 +191,13 @@ fun WifiMapScreen(
         if (locationRequest.id == requestedId && locationRequest.status == LocationRequestStatus.UPDATED &&
             userLocation.isRealFix) {
             if (mapView == null) return@LaunchedEffect
+            isProgrammaticMove = true
             mapView.controller.animateTo(
                 GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
                 16.5,
                 650L
             )
+            isProgrammaticMove = false
         }
         pendingLocationFocus = null
     }
@@ -176,6 +222,29 @@ fun WifiMapScreen(
             title = "Bản đồ Wi-Fi",
             onNotificationClick = onNotificationClick
         )
+        // ADDED: Hiển thị địa chỉ thật (Reverse Geocoding) hoặc tọa độ GPS thật để xác nhận vị trí hiện tại
+        if (userLocation.isRealFix) {
+            val locationLabel = resolvedAddress
+                ?: "Tọa độ thật: ${formatCoordinatePair(userLocation.latitude, userLocation.longitude)}"
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LocationOn,
+                    contentDescription = null,
+                    tint = PrimaryGreen,
+                    modifier = Modifier.size(15.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = locationLabel,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimary
+                )
+            }
+        }
         Text(userLocation.statusText, fontSize = 12.sp, color = TextSecondary)
         Text(locationRequest.status.message, fontSize = 12.sp, color = TextSecondary)
         Text(
@@ -189,11 +258,37 @@ fun WifiMapScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 2. Search Bar dùng chung chuẩn ui-ux-pro-max
+        // 2. Search Bar dùng chung chuẩn ui-ux-pro-max + Tìm kiếm địa điểm thật (Forward Geocoding)
         WloSearchBar(
             query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            placeholder = "Tìm trong khu vực này"
+            onQueryChange = {
+                searchQuery = it
+                if (it.isBlank()) searchedLocation = null
+            },
+            placeholder = "Tìm địa chỉ hoặc điểm Wi-Fi...",
+            trailingLocationAction = {
+                val q = searchQuery.trim()
+                if (q.length >= 2) {
+                    coroutineScope.launch {
+                        val found = onSearchAddress(q)
+                        if (found != null) {
+                            searchedLocation = found
+                            isFollowingUser = false
+                            isProgrammaticMove = true
+                            mapViewRef?.controller?.animateTo(
+                                GeoPoint(found.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, found.longitude),
+                                16.5,
+                                600L
+                            )
+                            isProgrammaticMove = false
+                        }
+                    }
+                } else {
+                    isFollowingUser = true
+                    searchedLocation = null
+                    pendingLocationFocus = onRefreshUserLocation()
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -271,24 +366,26 @@ fun WifiMapScreen(
                     )
                     Configuration.getInstance().userAgentValue = ctx.packageName
                     MapView(ctx).apply {
-                        setTileSource(TileSourceFactory.MAPNIK)
+                        // CHANGED: Dùng Carto Voyager sắc nét kiểu Google Maps mặc định (không phủ filter làm mờ tên đường)
+                        setTileSource(tileSourceFor(mapLayerStyle))
                         setMultiTouchControls(true)
                         zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                         minZoomLevel = 4.0
-                        maxZoomLevel = 20.0
+                        maxZoomLevel = 19.5
 
-                        // Bộ lọc màu nhẹ giúp bản đồ đường phố thật hài hoà với giao diện Light Emerald
-                        val softMintMatrix = ColorMatrix(
-                            floatArrayOf(
-                                0.90f, 0.04f, 0.02f, 0f, 10f,
-                                0.03f, 0.94f, 0.03f, 0f, 14f,
-                                0.02f, 0.04f, 0.90f, 0f, 11f,
-                                0f, 0f, 0f, 1f, 0f
-                            )
-                        )
-                        overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(softMintMatrix))
+                        // ADDED: Nhả Follow-Me khi người dùng tự kéo bản đồ bằng tay
+                        addMapListener(object : MapListener {
+                            override fun onScroll(event: ScrollEvent?): Boolean {
+                                if (!isProgrammaticMove && event != null && (event.x != 0 || event.y != 0)) {
+                                    isFollowingUser = false
+                                }
+                                return false
+                            }
 
-                        controller.setZoom(16.3)
+                            override fun onZoom(event: ZoomEvent?): Boolean = false
+                        })
+
+                        controller.setZoom(16.5)
                         controller.setCenter(
                             if (userLocation.isRealFix) {
                                 GeoPoint(
@@ -304,11 +401,14 @@ fun WifiMapScreen(
                     }
                 },
                 update = { mapView ->
-                    // CHANGED: Chỉ cập nhật lại overlays khi tọa độ GPS, danh sách điểm hoặc ghim chọn thực sự thay đổi
+                    // CHANGED: Chỉ cập nhật lại overlays khi tọa độ GPS, sai số, kết quả tìm kiếm hoặc danh sách điểm thay đổi
+                    val accuracyRadius = clampAccuracyRadiusMeters(userLocation.accuracyMeters)
                     val overlaySignature = listOf(
                         userLocation.isRealFix,
                         userLocation.latitude,
                         userLocation.longitude,
+                        accuracyRadius,
+                        searchedLocation,
                         filteredPlaces,
                         selectedPlace?.id
                     )
@@ -317,14 +417,27 @@ fun WifiMapScreen(
 
                     mapView.overlays.clear()
 
-                    // 1. Marker chấm xanh định vị GPS thật của người dùng
+                    // 1. Vòng tròn bán kính sai số GPS thật (Google-Maps-style Accuracy Halo) + Chấm xanh định vị
                     if (userLocation.isRealFix) {
+                        val userGeoPoint = GeoPoint(userLocation.latitude, userLocation.longitude)
+                        accuracyRadius?.let { radiusMeters ->
+                            val accuracyCircle = Polygon(mapView).apply {
+                                points = Polygon.pointsAsCircle(userGeoPoint, radiusMeters)
+                                fillPaint.color = AndroidColor.argb(38, 37, 99, 235)
+                                outlinePaint.color = AndroidColor.argb(120, 37, 99, 235)
+                                outlinePaint.strokeWidth = 2f
+                            }
+                            mapView.overlays.add(accuracyCircle)
+                        }
+
                         val userMarker = Marker(mapView).apply {
-                            position = GeoPoint(userLocation.latitude, userLocation.longitude)
+                            position = userGeoPoint
                             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                             icon = createUserGpsDotDrawable(context)
-                            title = userLocation.statusText
+                            title = resolvedAddress ?: userLocation.statusText
                             setOnMarkerClickListener { _, _ ->
+                                isFollowingUser = true
+                                isProgrammaticMove = true
                                 mapView.controller.animateTo(
                                     GeoPoint(
                                         position.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
@@ -333,10 +446,21 @@ fun WifiMapScreen(
                                     16.5,
                                     500L
                                 )
+                                isProgrammaticMove = false
                                 true
                             }
                         }
                         mapView.overlays.add(userMarker)
+                    }
+
+                    // 1b. Ghim kết quả tìm kiếm địa điểm thật (nếu có)
+                    searchedLocation?.let { found ->
+                        val searchMarker = Marker(mapView).apply {
+                            position = GeoPoint(found.latitude, found.longitude)
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                            title = found.displayName
+                        }
+                        mapView.overlays.add(searchMarker)
                     }
 
                     // 2. Các ghim điểm số Wi-Fi (vẽ ghim đang chọn sau cùng để nổi lên trên cùng)
@@ -427,37 +551,155 @@ fun WifiMapScreen(
                 }
             }
 
-            // CHANGED: Nâng nút Định vị GPS thật lên chuẩn Android 48.dp Touch Target
-            Surface(
+            // CHANGED: Cụm điều khiển kiểu Google Maps (My Location Follow-Me, Chuyển lớp bản đồ, Zoom +/-) chuẩn 48.dp
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(14.dp)
-                    .size(48.dp)
-                    .semantics { contentDescription = "Định vị GPS của tôi" }
-                    .clickable(role = Role.Button) {
-                        pendingLocationFocus = onRefreshUserLocation()
-                    },
-                shape = RoundedCornerShape(15.dp),
-                color = SurfaceWhite,
-                shadowElevation = 4.dp
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.LocationOn,
-                        contentDescription = null,
-                        tint = PrimaryGreen,
-                        modifier = Modifier.size(22.dp)
-                    )
+                Surface(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = "Định vị GPS của tôi" }
+                        .clickable(role = Role.Button) {
+                            isFollowingUser = true
+                            searchedLocation = null
+                            pendingLocationFocus = onRefreshUserLocation()
+                            if (userLocation.isRealFix) {
+                                isProgrammaticMove = true
+                                mapViewRef?.controller?.animateTo(
+                                    GeoPoint(
+                                        userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
+                                        userLocation.longitude
+                                    ),
+                                    16.5,
+                                    550L
+                                )
+                                isProgrammaticMove = false
+                            }
+                        },
+                    shape = RoundedCornerShape(15.dp),
+                    color = if (isFollowingUser) PrimaryGreen else SurfaceWhite,
+                    shadowElevation = 4.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Filled.MyLocation,
+                            contentDescription = null,
+                            tint = if (isFollowingUser) Color.White else PrimaryGreen,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = "Đổi kiểu bản đồ ${mapLayerStyle.label}" }
+                        .clickable(role = Role.Button) {
+                            mapLayerStyle = if (mapLayerStyle == MapLayerStyle.STREET) {
+                                MapLayerStyle.SATELLITE
+                            } else {
+                                MapLayerStyle.STREET
+                            }
+                        },
+                    shape = RoundedCornerShape(15.dp),
+                    color = SurfaceWhite,
+                    shadowElevation = 4.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Layers,
+                            contentDescription = null,
+                            tint = PrimaryGreen,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(15.dp),
+                    color = SurfaceWhite,
+                    shadowElevation = 4.dp
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .semantics { contentDescription = "Phóng to bản đồ" }
+                                .clickable(role = Role.Button) { mapViewRef?.controller?.zoomIn() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = null,
+                                tint = TextPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        HorizontalDivider(
+                            modifier = Modifier.width(28.dp),
+                            color = CardBorder
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .semantics { contentDescription = "Thu nhỏ bản đồ" }
+                                .clickable(role = Role.Button) { mapViewRef?.controller?.zoomOut() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Remove,
+                                contentDescription = null,
+                                tint = TextPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
                 }
             }
 
-            // Thẻ thông tin địa điểm nổi dưới đáy bản đồ
+            // CHANGED: Thẻ trạng thái rỗng dưới đáy bản đồ có nút hành động đo Wi-Fi trực tiếp tại vị trí thật
             content.emptyMessage?.let { message ->
-                Text(
-                    message,
-                    modifier = Modifier.align(Alignment.BottomCenter).background(SurfaceWhite).padding(16.dp),
-                    color = TextSecondary, fontSize = 13.sp
-                )
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = SurfaceWhite,
+                    shadowElevation = 6.dp
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = message,
+                            color = TextSecondary,
+                            fontSize = 13.sp
+                        )
+                        Button(
+                            onClick = onMeasureHere,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                        ) {
+                            Text(
+                                text = "Đo Wi-Fi tại vị trí này",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
             }
             if (selectedPlace != null) Surface(
                 modifier = Modifier

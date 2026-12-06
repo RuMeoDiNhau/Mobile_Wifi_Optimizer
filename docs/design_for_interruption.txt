@@ -1,0 +1,329 @@
+01. CRITICAL USER FLOW (EXISTING MVP)
+
+Luồng trọng yếu được chọn: One-Tap Wi-Fi Benchmark & Save Spot
+(Đo chất lượng mạng Wi-Fi 1-Chạm và lưu điểm đo)
+
+Lý do chọn luồng này:
+Đây là luồng nghiệp vụ cốt lõi nhất của MVP hiện tại, đi xuyên qua cả 3 tầng
+kiến trúc (Presentation -> Domain -> Data/Hardware), đồng thời sử dụng các tài
+nguyên nhạy cảm với gián đoạn (Wi-Fi Radio, ConnectivityManager callback,
+TCP Socket, GPS, Coroutine có giới hạn thời gian 10 giây) và cập nhật dữ liệu
+hiển thị trên nhiều màn hình.
+
+Hành trình người dùng trên MVP hiện tại:
+1. Điểm vào (Entry Points):
+   - Từ màn hình HomeScreen, người dùng bấm "Đo ngay tại đây" -> điều hướng sang
+     màn hình NetworkMeasureScreen và gọi startCurrentNetworkMeasurement().
+   - Hoặc trực tiếp tại NetworkMeasureScreen bấm "Bắt đầu đo".
+
+2. Kiểm tra điều kiện tiên quyết (Readiness Gate):
+   - PerformBenchmarkUseCase.readiness() gọi benchmarkReadiness(...) để kiểm tra:
+     không có phiên đo đang chạy (!busy), đã kết nối Wi-Fi, có quyền vị trí
+     chính xác (ACCESS_FINE_LOCATION từ Android 10 / API 29 trở lên), dịch vụ vị
+     trí (GPS) đang bật, đọc được SSID/BSSID hợp lệ và RSSI/LinkSpeed hợp lệ.
+
+3. Thực thi phiên đo có thời hạn (TOTAL_TIMEOUT_MS = 10.000 ms):
+   - Pha PREPARING (10%): Mở AndroidWifiBenchmarkSession, đăng ký
+     ConnectivityManager.NetworkCallback, chụp snapshot Wi-Fi ban đầu và khởi
+     tạo BenchmarkNetworkGuard.
+   - Pha PROBING (40%): Tạo TCP socket gắn cứng vào Network Wi-Fi
+     (network.socketFactory.createSocket()) để tránh rơi sang 4G/5G và thực hiện
+     3 lượt đo kết nối TCP qua PingTester.batchPing(packetsCount = 3).
+   - Pha SCORING (90%): Kiểm tra lại tính toàn vẹn mạng (session.ensureValid()),
+     chấm điểm theo nhu cầu UseCaseCategory (CalculateScoreUseCase), gắn
+     MeasurementContext (UUID, SSID, BSSID, timestamp, tọa độ GPS, networkId).
+
+4. Hoàn tất và đồng bộ đa màn hình:
+   - MeasureViewModel chuyển trạng thái sang MeasureStatus.Completed(score), ghi
+     nhận tối đa 1 lần (nhờ recordedIds) vào danh sách savedSpots.
+   - AppNavigation chiếu dữ liệu savedSpots ra các màn hình: HomeScreen,
+     WifiMapScreen, SavedPlacesScreen và ProfileScreen.
+
+
+
+02. STATE INVENTORY & MECHANISM SELECTION
+
+
+A. STATE INVENTORY (OWNER, LIFETIME, MECHANISM & RECOVERY)
+
+1) MeasureUiState.status, isBenchmarkRunning, selectedCategory
+   - Vị trí: MeasureUiState.kt / MeasureViewModel.kt
+   - Owner: MeasureViewModel
+   - Lifetime: Vòng đời MainActivity (sống sót qua xoay màn hình / config change)
+   - Cơ chế: Explicit state machine + Shared state (StateFlow)
+   - Recovery: invokeOnCompletion luôn đặt isBenchmarkRunning = false và chuyển
+     Measuring sang Cancelled nếu job bị hủy; người dùng có thể bấm đo lại ngay
+     khi tài nguyên được dọn sạch.
+
+2) benchmarkJob, generation, recordedIds
+   - Vị trí: MeasureViewModel.kt
+   - Owner: MeasureViewModel (đồng bộ bằng synchronized(lock))
+   - Lifetime: Vòng đời MeasureViewModel
+   - Cơ chế: Explicit state machine (Concurrency & Idempotency guard)
+   - Recovery: Tăng generation++ để vô hiệu hóa mọi callback hoặc kết quả trễ từ
+     lượt đo cũ; recordedIds chống ghi trùng bản ghi.
+
+3) MeasureUiState.savedSpots
+   - Vị trí: MeasureUiState.kt / MeasureViewModel.kt
+   - Owner: MeasureViewModel
+   - Lifetime: Hiện tại là trong phiên mở app (in-memory session); mục tiêu là
+     sống sót qua khởi động lại app / OS Process Death.
+   - Cơ chế: Shared state (hiện tại) + Persistent storage (Room / DataStore khi
+     nâng cấp).
+   - Recovery: Hiện tại giữ được khi xoay màn hình và chuyển tab; nếu bị OS kill
+     process sẽ mất dữ liệu -> cần lưu xuống Room DB để phục hồi khi mở lại app.
+
+4) AndroidWifiBenchmarkSession (network, guard, sockets, failure, closed)
+   - Vị trí: AndroidWifiBenchmarkSession.kt / BenchmarkNetworkGuard.kt
+   - Owner: WifiRepositoryImpl (phạm vi 1 phiên trong withBenchmarkSession)
+   - Lifetime: 1 lượt đo duy nhất (tối đa 10 giây)
+   - Cơ chế: Explicit state machine (Fail-closed sticky guard)
+   - Recovery: close() trong khối finally luôn đóng toàn bộ TCP sockets và gọi
+     unregisterNetworkCallback; mọi biến động mạng (kể cả chuyển A -> B -> A)
+     đều chốt lỗi (sticky) để không trộn dữ liệu bẩn.
+
+5) LiveRadarUiState (radarData, selectedNeed, wifiAccess, observation, sampleAgeMs)
+   - Vị trí: LiveRadarUiState.kt / LiveRadarViewModel.kt
+   - Owner: LiveRadarViewModel
+   - Lifetime: Vòng đời MainActivity (chỉ stream khi app ở foreground)
+   - Cơ chế: Shared state + External-source freshness management
+   - Recovery: MainActivity.onStart() / onStop() bật/tắt stream; onResume() gọi
+     refreshHardwareStatus() để cập nhật ngay khi người dùng quay lại từ Settings.
+
+6) WifiSnapshotCache (generation, networkId, metric)
+   - Vị trí: WifiSnapshotCache.kt
+   - Owner: WifiScanner
+   - Lifetime: Phiên đăng ký callback mạng hiện tại
+   - Cơ chế: External-source cache (Generation-gated)
+   - Recovery: Khi đổi mạng hoặc reset(), tăng generation và xóa metric cũ để
+     tránh đọc nhầm thông số của mạng trước đó.
+
+7) userLocation, locationRequest
+   - Vị trí: AppNavigation.kt / DeviceLocationProvider.kt
+   - Owner: AppNavigation + DeviceLocationProvider
+   - Lifetime: Foreground (repeatOnLifecycle(Lifecycle.State.STARTED))
+   - Cơ chế: Shared state (Navigation host) + Lifecycle-aware polling
+   - Recovery: Khi app xuống background, khối finally gọi setForeground(false)
+     để gỡ listener GPS; khi quay lại foreground tự động gọi refreshUserLocation().
+
+8) inspectedPlace, showNotificationsSheet, animatedGaugeProgress, pulseAlpha
+   - Vị trí: AppNavigation.kt / NetworkMeasureScreen.kt
+   - Owner: Composable sở hữu trực tiếp
+   - Lifetime: Vòng đời Composition hiện tại
+   - Cơ chế: Local state (remember, animateFloatAsState)
+   - Recovery: Tự động reset sạch về giá trị mặc định (null / false / 0f) khi rời
+     màn hình hoặc recompose; không cần lưu bền vững.
+
+
+B. ÁP DỤNG KHUNG "CHOOSE THE SIMPLEST SUITABLE MECHANISM"
+
+1. Vấn đề: Một thành phần (component) cần một giá trị
+   -> Chiến lược: Local state
+   -> Áp dụng: animatedGaugeProgress, pulseAlpha trong NetworkMeasureScreen;
+      showNotificationsSheet trong AppNavigation. Không đưa vào ViewModel để
+      tránh làm phình trạng thái dùng chung.
+
+2. Vấn đề: Nhiều màn hình cùng cần một giá trị
+   -> Chiến lược: Shared state
+   -> Áp dụng: selectedNeed (Home, NetworkMeasure, Profile) và savedSpots (Home,
+      WifiMap, SavedPlaces, Profile) được quản lý tập trung tại
+      LiveRadarViewModel và MeasureViewModel qua StateFlow.
+
+3. Vấn đề: Trạng thái đến từ nguồn bên ngoài / hệ thống
+   -> Chiến lược: Server-state / External-source management
+   -> Áp dụng: Thông số Wi-Fi (WifiScanner), GPS (DeviceLocationProvider) và độ
+      trễ TCP (PingTester) đến từ phần cứng và mạng bên ngoài. Cần quản lý vòng
+      đời đăng ký, độ tươi dữ liệu (sampleAgeMs, STALE_DATA), hủy tác vụ và vô
+      hiệu hóa cache theo networkId.
+
+4. Vấn đề: Dữ liệu phải sống sót sau khi khởi động lại ứng dụng
+   -> Chiến lược: Persistent storage
+   -> Áp dụng: Danh sách điểm đo savedSpots và nhu cầu selectedNeed cần lưu bằng
+      Room / DataStore để không bị mất khi app restart hoặc OS Process Death.
+
+5. Vấn đề: Nghiệp vụ có nhiều bước chuyển trạng thái phức tạp
+   -> Chiến lược: Explicit state machine
+   -> Áp dụng: Quy trình đo 1-Chạm dùng sealed interface MeasureStatus kết hợp
+      BenchmarkStage, BenchmarkReadiness, BenchmarkNetworkGuard và generation
+      token thay cho nhiều biến boolean rời rạc.
+
+Nguyên tắc cốt lõi:
+Các chiến lược trên phối hợp cùng nhau. Một kho lưu trữ dùng chung (global store
+như ViewModel StateFlow) tự nó KHÔNG đảm bảo tính bền vững (durability khi bị
+kill process) và KHÔNG đảm bảo độ tươi mới (freshness của tín hiệu Wi-Fi/GPS).
+
+
+
+03. STATE TRANSITIONS (SUCCESS, REJECTION, INTERRUPTION & RECOVERY)
+
+
+A. SƠ ĐỒ CHUYỂN TRẠNG THÁI (TEXT / ASCII STATE DIAGRAM)
+
+  [Idle]
+    |
+    |--(1) startBenchmark() & !readiness().canMeasure [REJECTION]
+    |      --> [Failed(reason.message + ReadinessAction)]
+    |
+    |--(2) startBenchmark() & readiness().canMeasure [START]
+           --> [Measuring (isBenchmarkRunning = true)]
+                 |  Các pha: PREPARING (10%) -> PROBING (40%) -> SCORING (90%)
+                 |
+                 |-- Gọi lặp startBenchmark() khi benchmarkJob != null [REJECTION]
+                 |   --> Giữ nguyên [Measuring] (bỏ qua, không tạo job trùng)
+                 |
+                 |-- Hoàn tất 3 TCP probes, ensureActive() & ensureValid() [SUCCESS]
+                 |   --> [Completed(score)] (ghi duy nhất 1 bản ghi qua recordedIds)
+                 |
+                 |-- Chuyển tab / bấm Back / onStop() / cancelBenchmark() [INTERRUPTION]
+                 |   --> [Cancelled] (đóng socket, hủy NetworkCallback, isBenchmarkRunning = false)
+                 |
+                 |-- Mất Wi-Fi / đổi mạng / roam A->B->A [INTERRUPTION]
+                 |   --> [Failed("Wi-Fi đã mất hoặc thay đổi...")] (BenchmarkNetworkGuard sticky)
+                 |
+                 |-- Quá hạn 10 giây (TOTAL_TIMEOUT_MS) [INTERRUPTION]
+                 |   --> [Failed("Phép đo đã hết thời hạn 10 giây...")] (BenchmarkTimeoutException)
+
+  [Completed / Cancelled / Failed]
+    |-- resetMeasureState() --> [Idle]
+    |-- Khắc phục điều kiện & bấm "Đo lại" (khi benchmarkJob == null) [RECOVERY]
+        --> [Measuring(PREPARING)] (với runId = ++generation mới)
+
+
+B. CHI TIẾT 4 NHÁNH CHUYỂN TRẠNG THÁI
+
+1. Nhánh Success (Thành công):
+   Idle -> Measuring(PREPARING -> PROBING -> SCORING) -> Completed(score).
+   Hệ thống tăng generation++, mở phiên Wi-Fi bound socket, đo 3 lượt TCP, chấm
+   điểm và lưu duy nhất 1 SavedSpotItem vào savedSpots nhờ recordedIds. Khi xong,
+   invokeOnCompletion đặt benchmarkJob = null và isBenchmarkRunning = false.
+
+2. Nhánh Rejection (Từ chối hợp lệ):
+   - Trường hợp 1 (Busy): Đang trong trạng thái Measuring mà người dùng bấm lặp
+     -> benchmarkJob != null -> startBenchmark() trả về false ngay lập tức.
+   - Trường hợp 2 (Thiếu điều kiện): readiness().canMeasure == false (NO_WIFI,
+     PRECISE_LOCATION, LOCATION_PERMISSION, LOCATION_DISABLED, WAITING_FOR_WIFI,
+     HIDDEN_IDENTITY, INVALID_METRICS) -> chuyển Failed(reason.message) và hiện
+     nút ReadinessAction để mở đúng trang Cài đặt của hệ thống.
+
+3. Nhánh Interruption (Gián đoạn giữa chừng):
+   - Điều hướng (Navigation): Rời tab NetworkMeasure (chuyển tab hoặc bấm Back)
+     -> AppNavigation (OnDestinationChangedListener) gọi cancelBenchmark() ->
+     Cancelled, đóng toàn bộ socket và hủy callback.
+   - Vòng đời (Lifecycle): Nhấn Home, chuyển app, có cuộc gọi đến, khóa màn hình
+     hoặc xoay màn hình -> MainActivity.onStop() gọi cancelBenchmark() và tắt
+     LiveRadar (đảm bảo chỉ đo khi ở foreground).
+   - Mạng (Network): Mất Wi-Fi, chuyển sang 4G/5G hoặc roam sang AP khác (kể cả
+     roam A -> B -> A) -> BenchmarkNetworkGuard chốt lỗi vĩnh viễn (sticky),
+     đóng ngay các socket đang block -> Failed.
+   - Hết hạn (Timeout): Mạng treo quá 10 giây -> withTimeoutOrNull ném
+     BenchmarkTimeoutException -> Failed và dọn sạch tài nguyên trong finally.
+
+4. Nhánh Recovery (Phục hồi):
+   - Từ Cancelled hoặc Failed, nhờ finally/close() và invokeOnCompletion, mọi
+     socket/callback đã được giải phóng và cờ isBenchmarkRunning đã về false.
+   - Khi người dùng quay lại app (MainActivity.onResume() tự động gọi
+     refreshHardwareStatus()), sửa điều kiện qua ReadinessAction và bấm "Đo lại",
+     hệ thống bắt đầu chu kỳ mới sạch sẽ với runId = ++generation.
+
+
+
+04. INTERRUPTION TEST PLAN (SCENARIO, EXPECTED RESULT & TEST STEPS)
+
+
+Lệnh chạy Unit/Integration Test tự động hiện có trong repo:
+.\gradlew testDebugUnitTest --no-daemon --tests "com.mobilelegend.wlo.domain.*" --tests "com.mobilelegend.wlo.presentation.*" --tests "com.mobilelegend.wlo.data.*"
+
+[IT-01] Double-tap / Spam nút "Bắt đầu đo" khi phiên đo đang chạy (Rejection)
+- Expected Result:
+  Chỉ có duy nhất 1 phiên đo thực thi (1 benchmarkJob), không mở thêm socket
+  song song và không ghi trùng 2 bản ghi trong savedSpots.
+- Test Steps:
+  1. Kết nối Wi-Fi hợp lệ, mở tab Đo mạng.
+  2. Nhấn liên tiếp 3-5 lần vào nút "Bắt đầu đo" trong vòng 1 giây.
+  3. Chờ phiên đo hoàn tất và chuyển sang tab Đã lưu.
+  4. Xác nhận chỉ có đúng 1 điểm đo mới được thêm vào danh sách.
+
+[IT-02] Bắt đầu đo khi thiếu điều kiện tiên quyết (Rejection & Recovery)
+- Expected Result:
+  Phép đo bị chặn ngay tại readiness(), chuyển Failed với thông báo đúng nguyên
+  nhân (NO_WIFI / LOCATION_DISABLED / PRECISE_LOCATION) và hiện nút mở Settings.
+  Sau khi bật lại và quay về app, bấm đo lại thành công.
+- Test Steps:
+  1. Tắt Wi-Fi (hoặc tắt dịch vụ Vị trí / thu hồi quyền Precise Location).
+  2. Mở tab Đo mạng và bấm "Bắt đầu đo".
+  3. Xác nhận thông báo lỗi và nút dẫn tới màn hình Cài đặt tương ứng.
+  4. Bấm nút mở Settings, bật lại Wi-Fi/GPS và quay lại ứng dụng.
+  5. Bấm "Bắt đầu đo" và xác nhận phiên đo hoàn tất bình thường.
+
+[IT-03] Chuyển tab hoặc bấm System Back giữa pha PROBING (Navigation Interruption)
+- Expected Result:
+  AppNavigation gọi cancelBenchmark(), trạng thái chuyển Cancelled, đóng hết
+  socket và hủy NetworkCallback; không có kết quả trễ nào ghi vào savedSpots.
+- Test Steps:
+  1. Mở tab Đo mạng và bấm "Bắt đầu đo".
+  2. Ngay khi UI hiện "Đang thực hiện 3 lượt kết nối TCP...", bấm chuyển sang
+     tab Trang chủ (hoặc bấm nút Back hệ thống).
+  3. Đợi 5 giây, kiểm tra tab Đã lưu để xác nhận không có bản ghi mới.
+  4. Quay lại tab Đo mạng, xác nhận không bị kẹt loading và bấm đo lại thành công.
+
+[IT-04] Đưa app xuống Background / Khóa màn hình / Cuộc gọi đến (Lifecycle Interruption)
+- Expected Result:
+  MainActivity.onStop() hủy phiên đo (Cancelled) và dừng LiveRadar cùng GPS.
+  Khi quay lại foreground, ứng dụng phục hồi radar và cho phép đo lại sạch sẽ.
+- Test Steps:
+  1. Mở tab Đo mạng, bấm "Bắt đầu đo".
+  2. Khi tiến trình đang ở 10%-40%, nhấn nút Home Android (hoặc khóa màn hình).
+  3. Đợi 3 giây rồi mở lại ứng dụng.
+  4. Xác nhận trạng thái đã về Cancelled, isBenchmarkRunning = false, không treo.
+  5. Bấm "Bắt đầu đo" lần nữa và xác nhận đo thành công.
+
+[IT-05] Mất Wi-Fi hoặc đổi mạng / roam AP giữa lúc đo (Network Interruption)
+- Expected Result:
+  BenchmarkNetworkGuard kích hoạt sticky invalidation, đóng ngay bound sockets
+  (không fallback sang 4G/5G), chuyển Failed với thông báo Wi-Fi đã mất/thay đổi.
+- Test Steps:
+  1. Kết nối Wi-Fi A (có bật sẵn dữ liệu di động 4G/5G).
+  2. Bấm "Bắt đầu đo" tại tab Đo mạng.
+  3. Trong pha PROBING, kéo Quick Settings tắt Wi-Fi (hoặc chuyển sang Wi-Fi B,
+     hoặc ngắt rồi nối lại Wi-Fi A).
+  4. Xác nhận phép đo báo lỗi Failed nhanh, không chấm điểm bằng 4G/5G và không
+     lưu kết quả trộn lẫn.
+  5. Kết nối ổn định lại Wi-Fi A và bấm "Đo lại" để xác nhận phục hồi.
+
+[IT-06] Mạng treo / Packet drop vượt quá 10 giây (Timeout Interruption)
+- Expected Result:
+  Sau đúng 10 giây, PerformBenchmarkUseCase ném BenchmarkTimeoutException,
+  chuyển Failed, dọn sạch socket và mở khóa nút đo.
+- Test Steps:
+  1. Kết nối Wi-Fi không có internet (hoặc mạng drop TCP SYN không trả RST).
+  2. Bấm "Bắt đầu đo" và bấm giờ.
+  3. Xác nhận sau ~10 giây UI thoát trạng thái Measuring, hiện thông báo hết hạn
+     10 giây và không bị treo vô hạn.
+  4. Chuyển sang Wi-Fi có internet và bấm "Đo lại" để xác nhận không bị kẹt BUSY.
+
+[IT-07] Xoay màn hình trong lúc đo và sau khi đo xong (Config Change Interruption)
+- Expected Result:
+  Khi đang đo: onStop() hủy sạch phép đo hiện tại (không crash / rò rỉ socket),
+  các điểm đã lưu trước đó (savedSpots) và selectedNeed vẫn giữ nguyên nhờ
+  ViewModel. Sau khi đo xong: xoay màn hình giữ nguyên kết quả Completed.
+- Test Steps:
+  1. Đo thành công 1 lượt để có ít nhất 1 mục trong savedSpots.
+  2. Xoay ngang thiết bị -> xác nhận kết quả Completed và savedSpots vẫn còn.
+  3. Bấm "Đo lại", trong lúc đang ở pha PROBING lập tức xoay dọc lại.
+  4. Xác nhận app không crash, phiên đang đo dừng về Cancelled, điểm đo ở bước 1
+     vẫn còn nguyên.
+
+[IT-08] OS Process Death khi app ở nền (Process Death & Durability Check)
+- Expected Result:
+  Ứng dụng khởi động lại sạch sẽ về trạng thái Idle (không crash).
+  Lưu ý gap hiện tại: savedSpots in-memory sẽ về rỗng -> đây là bằng chứng cần
+  bổ sung Persistent Storage (Room / DataStore) ở giai đoạn tiếp theo.
+- Test Steps:
+  1. Đo thành công 1 điểm Wi-Fi và xác nhận hiển thị ở tab Đã lưu.
+  2. Nhấn nút Home đưa app xuống nền.
+  3. Chạy lệnh mô phỏng OS kill process:
+     adb shell am kill com.mobilelegend.wlo
+  4. Mở lại app từ màn hình Recents.
+  5. Xác nhận app mở lên an toàn, MeasureStatus về Idle, và kiểm tra tính bền
+     vững của savedSpots (hiện tại trống; sau khi tích hợp Room phải phục hồi
+     đầy đủ các điểm đã lưu).
