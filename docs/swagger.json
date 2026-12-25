@@ -11,11 +11,11 @@
       "description": "Local development server"
     },
     {
-      "url": "https://{host}",
+      "url": "https://wlo-api.onrender.com",
       "description": "Public HTTPS deployment",
       "variables": {
         "host": {
-          "default": "replace-with-the-deployed-wlo-host.example"
+          "default": "wlo-api.onrender.com"
         }
       }
     }

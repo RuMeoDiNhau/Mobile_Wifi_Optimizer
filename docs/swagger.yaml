@@ -12,11 +12,8 @@ info:
 servers:
   - url: http://127.0.0.1:8080
     description: Local development server
-  - url: https://{host}
-    description: Public HTTPS deployment
-    variables:
-      host:
-        default: replace-with-the-deployed-wlo-host.example
+  - url: https://wlo-api.onrender.com
+    description: Public HTTPS deployment (Render)
 components:
   securitySchemes:
     bearerAuth:

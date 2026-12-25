@@ -22,9 +22,10 @@ local.properties
 .idea/navEditor.xml
 .idea/assetWizardSettings.xml
 
-# Keystore / Signing files
+# Keystore / Signing files & local release dist
 *.jks
 *.keystore
+release-dist/
 
 # Native build cache
 .externalNativeBuild

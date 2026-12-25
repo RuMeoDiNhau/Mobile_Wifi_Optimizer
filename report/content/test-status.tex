@@ -1,26 +1,26 @@
-﻿Kết quả chạy bộ kiểm thử tự động trên phiên bản mã nguồn hiện tại (JDK 17, Gradle 8.9, Android SDK 34, Node.js 24.16.0) được tổng hợp trong Bảng~\ref{tab:auto-test}:
+﻿Kết quả chạy bộ kiểm thử tự động, kiểm tra tĩnh Lint và đóng gói bản phát hành \texttt{v1.1.0} (JDK 17, Gradle 8.9, Android SDK 34, Node.js 24.16.0, tích hợp \texttt{WLO\_BACKEND\_URL=https://wlo-api.onrender.com}) được tổng hợp trong Bảng~\ref{tab:auto-test}:
 
 \begin{table}[H]
 \centering
 \small
-\caption{Kết quả kiểm thử tự động, kiểm tra Lint và đóng gói APK Debug}
+\caption{Kết quả kiểm thử tự động, kiểm tra Lint và đóng gói APK Release v1.1.0}
 \label{tab:auto-test}
 \begin{tabularx}{\linewidth}{|L{32mm}|L{35mm}|C{21mm}|Y|}
 \hline
 \rowcolor{tableHeadBg}
 \textbf{Hạng mục kiểm thử} & \textbf{Công cụ / Lệnh} & \textbf{Kết quả} & \textbf{Chi tiết phạm vi xác minh} \\
 \hline
-Unit Test Android (JVM) & {\footnotesize\texttt{:app:testDebug\allowbreak UnitTest}} & \textbf{302/302 Đạt} & 29 test suites (6 suite cốt lõi + 23 suite hồi quy \& \texttt{WloWebServiceTest}); 0 fail, 0 error, 0 skip. \\
+Unit Test Android (Debug \& Release) & {\footnotesize\texttt{:app:testRelease\allowbreak UnitTest}} & \textbf{302/302 Đạt} & 29 test suites (6 suite cốt lõi + 23 suite hồi quy \& \texttt{WloWebServiceTest}); 0 fail, 0 error, 0 skip (đạt cả local lẫn GitHub Actions CI). \\
 \hline
-Kiểm tra tĩnh Android Lint & {\footnotesize\texttt{:app:lintDebug}} & \textbf{0 lỗi} & 0 errors, 14 warnings nhỏ (khuyến nghị phiên bản thư viện/monochrome icon); đạt tiêu chuẩn chạy CI/Release. \\
+Kiểm tra tĩnh Android Lint & {\footnotesize\texttt{:app:lintRelease}} & \textbf{0 lỗi} & 0 errors; đạt tiêu chuẩn chạy CI/Release (đã khắc phục toàn bộ 68 lỗi trước đó). \\
 \hline
-Đóng gói Android Debug APK & {\footnotesize\texttt{:app:assemble\allowbreak Debug}} & \textbf{Thành công} & Xuất \texttt{app-debug.apk} (16,65 MB, version \texttt{1.1.0}, \texttt{minSdk 26}, \texttt{targetSdk 34}). \\
+Đóng gói \& Ký số APK Release & {\footnotesize\texttt{assembleRelease} + \texttt{apksigner}} & \textbf{Thành công} & \texttt{wifi-location-optimizer-v1.1.0.apk} (11,29 MB, \texttt{minSdk 26}, \texttt{targetSdk 34}), xác minh \texttt{apksigner verify --min-sdk-version 33} đạt; tích hợp HTTPS Backend. \\
 \hline
-Integration Test Backend API & {\footnotesize\texttt{node --test}} & \textbf{2/2 Đạt} & Xác minh \texttt{/health}, \texttt{/v1/advice}, \texttt{/v1/events}, xác thực Bearer Token cho \texttt{/v1/summary} và \texttt{/metrics}, chặn trường nhạy cảm. \\
+Backend API (Local \& Live HTTPS) & {\footnotesize\texttt{node --test} \& HTTP probe} & \textbf{Đạt} & 2/2 integration test local đạt; bản triển khai công khai \texttt{https://wlo-api.onrender.com} trả 200 tại \texttt{/health}, \texttt{/v1/advice} và 401 tại \texttt{/metrics} khi thiếu token. \\
 \hline
-Kiểm tra cú pháp Landing Page & {\footnotesize\texttt{node --check}} & \textbf{Đạt} & Kiểm tra cú pháp \texttt{docs/landing-page/app.js} không phát sinh lỗi. \\
+Landing Page \& GitHub Actions CI & {\footnotesize\texttt{node --check} \& CI workflow} & \textbf{Đạt} & \texttt{Assignment 3 checks} và \texttt{pages build and deployment} chạy thành công trên GitHub Actions. \\
 \hline
 \end{tabularx}
 \end{table}
 
-\textit{Ghi chú:} Các kết quả trên xác minh mã nguồn và hành vi logic tự động. Nhóm cần tiếp tục chạy CI trên GitHub Actions, build bản Release APK đã ký gắn \texttt{WLO\_BACKEND\_URL}, chụp màn hình ứng dụng thật và hoàn thành nghiệm thu thiết bị Android 13 ở Bảng~\ref{tab:device-qa}.
+\textit{Mã kiểm tra toàn vẹn (SHA-256) bản phát hành \texttt{v1.1.0}:} {\footnotesize\texttt{9605c086e1f646ff\allowbreak 38b963b6dfaaf4be\allowbreak 2035227564f47474\allowbreak 864f840c77e9abfe}}. Nhóm tiếp tục ghi nhận kết quả nghiệm thu thực tế trên thiết bị Android 13 ở Bảng~\ref{tab:device-qa}.

@@ -22,6 +22,7 @@ MINT = "#DCEDBF"
 GOLD = "#EBC566"
 RUST = "#A94E37"
 REPO = "https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer"
+LANDING_PAGE = "https://rumeodinhau.github.io/Mobile_Wifi_Optimizer/landing-page/"
 
 
 def make_poster(path, link, fonts):
@@ -138,7 +139,7 @@ def make_poster(path, link, fonts):
     box(40, 990, 761, 161, MINT, 12)
     label(67, 1045, "Thử với điện thoại Android", 24, DEEP, "Bold")
     label(67, 1077, "Bật Wi-Fi, cấp quyền vị trí rồi mở tab Đo.", 15)
-    label(67, 1109, "Quét mã để xem dự án và bản tải khi có.", 13, GREEN)
+    label(67, 1109, "Quét mã để mở trang sản phẩm và tải bản cài đặt APK v1.1.0.", 13, GREEN)
     qr = QrCodeWidget(link, barLevel="M", barBorder=4)
     x1, y1, x2, y2 = qr.getBounds()
     size = 111 * mm
@@ -161,7 +162,7 @@ if __name__ == "__main__":
         default = tuple(Path("/usr/share/fonts/truetype/dejavu") / name
                         for name in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"))
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url", default=REPO + "/releases")
+    parser.add_argument("--url", default=LANDING_PAGE)
     parser.add_argument("--output", type=Path, default=here / "poster-A0.pdf")
     parser.add_argument("--font", type=Path, default=default[0])
     parser.add_argument("--bold", type=Path, default=default[1])

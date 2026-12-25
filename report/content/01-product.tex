@@ -29,7 +29,7 @@ Kiểm định 1-chạm \& Scoring Engine & Hoàn thiện & Thực hiện 3 lư�
 \hline
 Bản đồ Wi-Fi \& định vị GPS & Hoàn thiện & Bản đồ OSMDroid (lớp Đường phố/Vệ tinh Esri), định vị đa nguồn Fused/GPS/Network, vòng tròn sai số, Follow-Me, tìm kiếm địa chỉ và ghim lượt đo thật. & Dữ liệu quán cà phê minh họa được tách riêng, mặc định ẩn và gắn nhãn rõ ``Dữ liệu minh họa'' để không gây nhầm lẫn. \\
 \hline
-Dịch vụ gợi ý trực tuyến \& Giám sát & Hoàn thiện một phần & Backend Node.js 24 có \texttt{/health}, \texttt{/v1/advice}, \texttt{/v1/events}, \texttt{/v1/summary}, \texttt{/metrics}; Android tích hợp fallback cục bộ và công tắc opt-in thống kê. & Mã nguồn và kiểm thử tự động đã xong; cần triển khai HTTPS công khai và cấu hình \texttt{WLO\_BACKEND\_URL} khi build bản Release. \\
+Dịch vụ gợi ý trực tuyến \& Giám sát & Hoàn thiện & Backend Node.js 24 triển khai công khai tại \texttt{https://wlo-api.\allowbreak onrender.com} (\texttt{/health}, \texttt{/v1/advice}, \texttt{/v1/events}, \texttt{/v1/summary}, \texttt{/metrics}); Android tích hợp fallback cục bộ và công tắc opt-in thống kê. & Đã xác minh trực tuyến \texttt{/health} (200), \texttt{/v1/advice} (200) và \texttt{/metrics} yêu cầu Bearer Token (401); nhúng trực tiếp vào APK bản \texttt{v1.1.0}. \\
 \hline
 Lưu trữ lâu dài \& Đồng bộ đám mây & Kế hoạch tương lai & Hiện giữ lịch sử trong RAM theo phiên và tắt sao lưu tự động (\texttt{allowBackup="false"}). & Bổ sung Room Database lưu lịch sử qua lần khởi động lại và đồng bộ dữ liệu cộng đồng ẩn danh ở phiên bản sau. \\
 \hline
