@@ -148,7 +148,7 @@ def make_poster(path, link, fonts):
     box(657, 1015, 111, 111, "#FFFFFF")
     draw(drawing, c, 657 * mm, y(1126))
     c.linkURL(link, (657 * mm, y(1126), 768 * mm, y(1015)), relative=0)
-    label(41, 1174, "ĐẠI HỌC BÁCH KHOA · ĐHQG TP.HCM", 8, GREEN, "Bold")
+    label(41, 1174, "TRƯỜNG ĐẠI HỌC BÁCH KHOA · ĐHQG TP.HCM", 8, GREEN, "Bold")
     label(649, 1174, "DECEMBER 2026 / A0", 8, GREEN, "Bold")
     c.showPage()
     c.save()
