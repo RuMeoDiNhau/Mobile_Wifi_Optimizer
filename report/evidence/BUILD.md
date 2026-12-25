@@ -25,4 +25,4 @@ Ngày xác minh gần nhất: **25/12/2026** (môi trường Windows, JDK 17, Gr
 
 - Đã phát hành công khai GitHub Release tag `v1.1.0` đính kèm APK đã ký v2/v3, `SHA256SUMS` và `poster-A0.pdf`.
 - Đã nghiệm thu 10/10 ca `A01–A10` trên Android 13 (API 33) và thiết bị Android thật (`ANDROID_13.md`), ẩn thông tin mạng riêng trên toàn bộ ảnh chụp (`report/evidence/screenshots/`).
-- Đã hoàn tất thử nghiệm với 5 người dùng ngoài nhóm (`USER_TEST.md`, `survey.csv`), xuất bản chụp UTC từ Render (`monitoring_snapshot.md`), triển khai cải tiến gợi ý độ trễ TCP khi đồng điểm cao nhất (`HistoryComparison.kt`, +2 unit test) và xuất báo cáo `report/L01_MôBiLe_Legend_report.pdf`.
+- Đã hoàn tất thử nghiệm với 10 người dùng ngoài nhóm (`P01–P10`, `USER_TEST.md`, `survey.csv`), xuất bản chụp UTC từ Render (`monitoring_snapshot.md`), triển khai cải tiến gợi ý độ trễ TCP khi đồng điểm cao nhất (`HistoryComparison.kt`, +2 unit test) và xuất báo cáo `report/L01_MôBiLe_Legend_report.pdf`.

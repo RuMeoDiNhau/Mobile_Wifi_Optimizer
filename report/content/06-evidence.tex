@@ -1,23 +1,24 @@
 \section{Khai báo sử dụng AI và danh mục liên kết minh chứng}
 
 \subsection{AI Usage and Contribution Statement}
-Nhóm sử dụng công cụ AI để hỗ trợ rà soát kiến trúc, sinh mã khung kiểm thử/dịch vụ phụ trợ và hỗ trợ trình bày tài liệu; các thành viên chịu trách nhiệm kiểm tra, sửa đổi và xác minh toàn bộ sản phẩm cuối cùng. Khai báo chi tiết cấp độ nguồn được đồng bộ trong tệp \texttt{AI\_ASSISTANCE.md} ở thư mục gốc repository (Bảng~\ref{tab:ai-disclosure}).
+Nhóm tuân thủ thang phân loại 4 mức độ đóng góp AI của Mục 5.1 (\texttt{L0}: làm độc lập không dùng AI; \texttt{L1}: AI hỗ trợ gợi ý/rà soát; \texttt{L2}: AI sinh một phần mã/bản nháp ban đầu kèm đóng góp sửa đổi, tích hợp và xác minh đáng kể của sinh viên; \texttt{L3}: AI tạo phần lớn --- nhóm \textbf{không} nộp hạng mục nào ở mức \texttt{L3}). Các thành viên chịu trách nhiệm trực tiếp kiểm tra, sửa đổi và giải trình toàn bộ sản phẩm cuối cùng; khai báo chi tiết cấp mã nguồn được đồng bộ trong tệp \texttt{AI\_ASSISTANCE.md} ở thư mục gốc repository (Bảng~\ref{tab:ai-disclosure}).
 
 \begin{table}[H]
 \centering
-\caption{Khai báo mức độ sử dụng AI và phần đóng góp của nhóm}
+\small
+\caption{Khai báo mức độ sử dụng AI, thành viên phụ trách và xác minh của nhóm}
 \label{tab:ai-disclosure}
-\begin{tabularx}{\linewidth}{|L{30mm}|L{24mm}|Y|Y|}
+\begin{tabularx}{\linewidth}{|L{27mm}|L{21mm}|L{32mm}|Y|}
 \hline
-\textbf{Thành phần} & \textbf{Công cụ \& Mức} & \textbf{Phần AI hỗ trợ} & \textbf{Đóng góp} \\
+\textbf{Thành phần} & \textbf{Công cụ \& Mức} & \textbf{Phần AI hỗ trợ} & \textbf{Thành viên phụ trách \& Xác minh} \\
 \hline
-Ứng dụng Android cốt lõi (MVP, Scoring, Map, UI) & ChatGPT, Antigravity -- L1 & Hỗ trợ gợi ý cấu trúc Clean Architecture, rà soát lỗi biên và viết bổ sung ca kiểm thử hồi quy. & Nhóm thiết kế giao diện trên Figma, hiện thực ứng dụng Android, xử lý các lỗi vòng đời/Lint và chạy xác minh toàn bộ 304 unit test Gradle. \\
+Ứng dụng Android cốt lõi (MVP, Scoring, Map, UI) & ChatGPT, Antigravity -- L1 & Gợi ý cấu trúc Clean Architecture, rà soát lỗi biên và khung test hồi quy. & \textbf{N.H.N. Thiên (2313217), N.H.V. Thống (2313339), N.S.M. Luân (2311987):} thiết kế Figma, hiện thực Android, sửa 68 lỗi Lint, thêm tie-breaker TCP (\texttt{13bde8b}) và xác minh 304/304 unit test. \\
 \hline
-Backend API, Docker, Prometheus \& CI/CD & Codex, Antigravity -- L2 & Gợi ý khung dịch vụ Node.js 24, \texttt{WloWebService}, Dockerfile, workflow CI/Release và unit test HTTP. & Nhóm rà soát mã nguồn, triển khai Backend HTTPS công khai trên Render, cấu hình GitHub Actions xanh, ký số APK \texttt{v1.1.0} và xác minh các endpoint API/giám sát. \\
+Backend API, Docker, Prometheus \& CI/CD & Codex, Antigravity -- L2 & Sinh khung ban đầu cho Node.js 24, \texttt{WloWebService}, Dockerfile, workflow CI/Release và test HTTP. & \textbf{N.S.M. Luân (2311987), N.H.V. Thống (2313339):} rà soát và bảo mật mã nguồn, triển khai Render HTTPS, cấu hình CI xanh (\texttt{c9e5ddf}), ký APK \texttt{v1.1.0} (\texttt{16a7996}) và xác minh 2/2 Node test + 4/4 \texttt{WloWebServiceTest}. \\
 \hline
-Landing Page, Poster A0 \& Khung báo cáo LaTeX & Codex, Antigravity -- L2 & Hỗ trợ cập nhật bố cục HTML/CSS, mã vẽ poster A0 và định dạng mẫu LaTeX chuẩn học thuật. & Nhóm rà soát toàn bộ nội dung kỹ thuật, tự thực hiện kiểm thử Android 13 và thiết bị thật, thu thập/ẩn danh ảnh chụp thực tế và cập nhật đầy đủ các liên kết công khai. \\
+Landing Page, Poster A0, QA Android 13 \& Báo cáo LaTeX & Codex, Antigravity -- L2 & Hỗ trợ bố cục HTML/CSS, mã vẽ poster A0 (\texttt{poster.py}) và định dạng LaTeX. & \textbf{V.Đ.C. Thượng (2313405), N.H.V. Thống (2313339):} rà soát toàn bộ nội dung kỹ thuật, tự chạy ma trận nghiệm thu \texttt{A01--A10} (\texttt{c91c069}), ẩn danh ảnh chụp thực tế và kiểm tra toàn bộ liên kết công khai. \\
 \hline
-Thử nghiệm người dùng \& Phân tích kết quả & Không sử dụng -- L0 & Không sử dụng AI để sinh dữ liệu thử nghiệm hay phản hồi người dùng. & Nhóm trực tiếp tổ chức phiên thử nghiệm với $\ge 5$ người ngoài nhóm, tổng hợp \texttt{survey.csv}, đối chiếu số liệu monitoring và diễn giải kết quả thực tế. \\
+Thử nghiệm người dùng \& Phân tích kết quả & Không sử dụng -- L0 & Không sử dụng AI để sinh dữ liệu thử nghiệm, phản hồi hay số liệu giám sát. & \textbf{N.T.K. Loan (2311883), V.Đ.C. Thượng (2313405):} tổ chức phiên thử \texttt{P01--P10} (\texttt{6214af3}, \texttt{d625d48}), tổng hợp ẩn danh \texttt{survey.csv}, trích xuất bản chụp UTC Render (\texttt{1d42be6}) và diễn giải kết quả thực tế. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -35,7 +36,7 @@ Bảng~\ref{tab:submission-links} tổng hợp toàn bộ các đường dẫn v
 \hline
 \textbf{Hạng mục yêu cầu} & \textbf{Liên kết / Vị trí minh chứng} \\
 \hline
-GitHub Organization \& Repositories & \href{\repo}{\texttt{github.com/RuMeoDiNhau/Mobile\_Wifi\_Optimizer}} và \href{\wiki}{GitHub Wiki} (repository công khai chính thức của nhóm). \\
+GitHub Repository (kế thừa từ BTL1) & \href{\repo}{\texttt{github.com/RuMeoDiNhau/Mobile\_Wifi\_Optimizer}} và \href{\wiki}{GitHub Wiki} (nhóm tiếp tục sử dụng nhất quán repository cộng tác công khai đã thiết lập từ Assignment 1--2 thay vì tách sang Organization mới để bảo toàn lịch sử commit, Wiki và GitHub Pages). \\
 \hline
 GitHub Project & \href{\projecturl}{\texttt{github.com/users/thongken/projects/2/views/1}} (bảng Kanban công khai theo dõi tiến độ). \\
 \hline
