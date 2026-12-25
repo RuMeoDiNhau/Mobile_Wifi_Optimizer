@@ -6,7 +6,7 @@ Chiến lược kiểm thử gồm 3 lớp: (1) \textbf{Unit Test trên JVM} cho
 \input{content/test-status}
 
 \subsection{Ma trận kiểm thử nghiệm thu trên thiết bị Android 13 (API 33)}
-Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được ghi nhận đầy đủ tại \texttt{report/evidence/ANDROID\_13.md}, thực hiện kết hợp trên \textbf{máy ảo chuẩn Android 13 (API 33, Google APIs)} và \textbf{điện thoại Android thật (Samsung)} cài trực tiếp từ link phát hành công khai \texttt{v1.1.0}. Toàn bộ phiên chạy không ghi nhận crash trong \texttt{logcat} (Bảng~\ref{tab:device-qa}).
+Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được ghi nhận đầy đủ tại \texttt{report/\allowbreak evidence/\allowbreak ANDROID\_13.md}, thực hiện kết hợp trên \textbf{máy ảo chuẩn Android 13 (API 33, Google APIs)} và \textbf{điện thoại Android thật (Samsung)} cài trực tiếp từ link phát hành công khai \texttt{v1.1.0}. Toàn bộ phiên chạy không ghi nhận crash trong \texttt{logcat} (Bảng~\ref{tab:device-qa}).
 
 \begin{table}[H]
 \centering
@@ -27,7 +27,7 @@ A06 & Đưa app xuống nền (Home/Back) từ màn hình Đo rồi quay lại �
 \hline
 A07--A08 & Đo nhiều vị trí cùng mạng, đặt tên chỗ ngồi, đổi nhu cầu và xem Lịch sử & Máy thật đo \texttt{-39 dBm}, 390 Mbps, 51--58 ms (98 điểm), đổi tên thành công (\texttt{homie}, \texttt{myhome}); đổi sang Họp video hiện trống \texttt{—/100}; API 33 hiển thị đúng bảng xếp hạng cùng nhu cầu. & \textbf{Đạt} \\
 \hline
-A09--A10 & Nhận gợi ý từ Backend HTTPS; mất mạng; bật/tắt công tắc thống kê opt-in & API 33 nhận trực tiếp gợi ý tiếng Việt từ \texttt{wlo-api.onrender.com}; tắt Wi-Fi vẫn giữ kết quả cục bộ; công tắc thống kê mặc định tắt, bật/tắt ổn định (xác minh thêm đếm \texttt{/v1/summary} sau đợt test 5 người). & \textbf{Đạt} \\
+A09--A10 & Nhận gợi ý từ Backend HTTPS; mất mạng; bật/tắt công tắc thống kê opt-in & API 33 nhận trực tiếp gợi ý tiếng Việt từ \texttt{wlo-api.onrender.com}; tắt Wi-Fi vẫn giữ kết quả cục bộ; công tắc thống kê mặc định tắt, bật/tắt ổn định; đã xuất bản chụp xác thực Bearer cho \texttt{/v1/summary} và \texttt{/metrics} tại \texttt{monitoring\_\allowbreak snapshot.md}. & \textbf{Đạt} \\
 \hline
 \end{tabularx}
 \end{table}

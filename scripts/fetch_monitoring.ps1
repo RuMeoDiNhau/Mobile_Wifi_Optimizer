@@ -9,14 +9,15 @@ $utcNow = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $headers = @{ Authorization = "Bearer $Token" }
 
 Write-Host "Fetching $BaseUrl/health ..."
-$health = Invoke-RestMethod "$BaseUrl/health" -TimeoutSec 30 | ConvertTo-Json -Compress
+$health = Invoke-RestMethod "$BaseUrl/health" -TimeoutSec 90 | ConvertTo-Json -Compress
 
 Write-Host "Fetching $BaseUrl/v1/summary ..."
-$summary = Invoke-RestMethod "$BaseUrl/v1/summary" -Headers $headers -TimeoutSec 30 | ConvertTo-Json -Depth 5
+$summary = Invoke-RestMethod "$BaseUrl/v1/summary" -Headers $headers -TimeoutSec 90 | ConvertTo-Json -Depth 5
 
 Write-Host "Fetching $BaseUrl/metrics ..."
-$metrics = (Invoke-WebRequest "$BaseUrl/metrics" -Headers $headers -UseBasicParsing -TimeoutSec 30).Content.Trim()
+$metrics = (Invoke-WebRequest "$BaseUrl/metrics" -Headers $headers -UseBasicParsing -TimeoutSec 90).Content.Trim()
 
+$fence = '```'
 $md = @"
 # Ảnh chụp số liệu Monitoring thực tế (WLO Backend)
 
@@ -26,15 +27,15 @@ $md = @"
 
 ## 1. Tổng hợp 30 ngày UTC (``GET /v1/summary``)
 
-````json
+${fence}json
 $summary
-````
+${fence}
 
 ## 2. Dữ liệu Prometheus ngày hiện tại (``GET /metrics``)
 
-````text
+${fence}text
 $metrics
-````
+${fence}
 "@
 
 Set-Content -Path $OutFile -Value $md -Encoding UTF8
