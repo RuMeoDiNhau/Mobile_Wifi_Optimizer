@@ -20,23 +20,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mobilelegend.wlo.presentation.theme.CardBorder
+import com.mobilelegend.wlo.presentation.theme.PrimaryGreen
 import com.mobilelegend.wlo.presentation.theme.SignalGreen
 import com.mobilelegend.wlo.presentation.theme.SignalRed
 import com.mobilelegend.wlo.presentation.theme.SignalYellow
 import com.mobilelegend.wlo.presentation.theme.SurfaceDarkElevated
+import com.mobilelegend.wlo.presentation.theme.SurfaceWhite
 import com.mobilelegend.wlo.presentation.theme.TextMuted
 import com.mobilelegend.wlo.presentation.theme.TextPrimary
 import com.mobilelegend.wlo.presentation.theme.TextSecondary
@@ -46,9 +56,12 @@ fun SessionHistoryBottomSheetContent(
     spots: List<SavedSpotItem>,
     onRemoveSpot: (String) -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRenameSpot: ((SavedSpotItem, String) -> Unit)? = null
 ) {
     val groups = remember(spots) { historyComparison(spots) }
+    var renamingSpot by remember { mutableStateOf<SavedSpotItem?>(null) }
+    var renameText by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier
@@ -60,7 +73,7 @@ fun SessionHistoryBottomSheetContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Lịch sử theo nhu cầu",
                     fontSize = 20.sp,
@@ -71,6 +84,13 @@ fun SessionHistoryBottomSheetContent(
                     text = "Chỉ so sánh điểm đã lưu trong cùng nhu cầu; không xếp hạng giữa các nhóm.",
                     fontSize = 12.sp,
                     color = TextSecondary
+                )
+            }
+            IconButton(onClick = onClose) {
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = "Đóng lịch sử đo",
+                    tint = TextSecondary
                 )
             }
         }
@@ -163,6 +183,20 @@ fun SessionHistoryBottomSheetContent(
                                     color = scoreColor
                                 )
 
+                                if (onRenameSpot != null) {
+                                    IconButton(onClick = {
+                                        renamingSpot = spot
+                                        renameText = spot.spotName
+                                    }) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Edit,
+                                            contentDescription = "Đổi tên ${spot.spotName}",
+                                            tint = PrimaryGreen,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+
                                 IconButton(onClick = { onRemoveSpot(spot.id) }) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
@@ -179,5 +213,36 @@ fun SessionHistoryBottomSheetContent(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
+    }
+
+    val activeRename = renamingSpot
+    if (activeRename != null && onRenameSpot != null) {
+        AlertDialog(
+            onDismissRequest = { renamingSpot = null },
+            containerColor = SurfaceWhite,
+            title = { Text("Đổi tên vị trí đo", fontWeight = FontWeight.Bold, color = TextPrimary) },
+            text = {
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    singleLine = true,
+                    label = { Text("VD: Bàn học, Giường ngủ") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onRenameSpot(activeRename, renameText)
+                    renamingSpot = null
+                }) {
+                    Text("Lưu", fontWeight = FontWeight.Bold, color = PrimaryGreen)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renamingSpot = null }) {
+                    Text("Hủy", color = TextSecondary)
+                }
+            }
+        )
     }
 }

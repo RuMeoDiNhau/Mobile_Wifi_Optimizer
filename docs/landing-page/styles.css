@@ -333,6 +333,8 @@ a:focus-visible, button:focus-visible {
 .hero-visual {
   position: relative;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
 }
 
@@ -413,6 +415,29 @@ a:focus-visible, button:focus-visible {
 
 .section-alt {
   background: #EEF5F1;
+}
+
+.install-panel {
+  max-width: 760px;
+}
+
+#install {
+  scroll-margin-top: 80px;
+}
+
+.install-panel ol {
+  padding-inline-start: 1.4rem;
+  margin-block: 1.5rem;
+}
+
+.install-panel li + li {
+  margin-top: 0.75rem;
+}
+
+.preview-note {
+  font-size: 0.8rem;
+  text-align: center;
+  margin-bottom: 0.65rem;
 }
 
 .section-head {

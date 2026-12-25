@@ -1,0 +1,77 @@
+\section{Khai báo sử dụng AI và danh mục liên kết minh chứng}
+
+\subsection{AI Usage and Contribution Statement}
+Nhóm sử dụng công cụ AI để hỗ trợ rà soát kiến trúc, sinh mã khung kiểm thử/dịch vụ phụ trợ và hỗ trợ trình bày tài liệu; các thành viên chịu trách nhiệm kiểm tra, sửa đổi và xác minh toàn bộ sản phẩm cuối cùng. Khai báo chi tiết cấp độ nguồn được đồng bộ trong tệp \texttt{AI\_ASSISTANCE.md} ở thư mục gốc repository (Bảng~\ref{tab:ai-disclosure}).
+
+\begin{table}[H]
+\centering
+\caption{Khai báo mức độ sử dụng AI và phần đóng góp, xác minh của sinh viên}
+\label{tab:ai-disclosure}
+\begin{tabularx}{\linewidth}{|L{30mm}|L{24mm}|Y|Y|}
+\hline
+\rowcolor{tableHeadBg}
+\textbf{Thành phần} & \textbf{Công cụ \& Mức} & \textbf{Phần AI hỗ trợ} & \textbf{Đóng góp của sinh viên \& Xác minh} \\
+\hline
+Ứng dụng Android cốt lõi (MVP, Scoring, Map, UI) & \textit{[Nhóm xác nhận L0--L2]} & Hỗ trợ gợi ý cấu trúc Clean Architecture, rà soát lỗi biên và viết bổ sung ca kiểm thử hồi quy. & 5 thành viên thiết kế Figma, hiện thực ứng dụng, sửa lỗi vòng đời/Lint và chạy xác minh toàn bộ bộ test Gradle. \\
+\hline
+Backend API, Docker, Prometheus \& CI/CD & Codex, Antigravity -- \textit{[Xác nhận mức sau review]} & Gợi ý khung dịch vụ Node.js 24, \texttt{WloWebService}, Dockerfile, workflow CI/Release và unit test HTTP. & Thành viên phụ trách (Minh Luân, Nhật Thiên) rà soát mã nguồn, cấu hình triển khai HTTPS công khai, ký APK và xác minh Prometheus scrape. \\
+\hline
+Landing Page, Poster A0 \& Khung báo cáo LaTeX & Codex, Antigravity -- \textit{[Xác nhận mức sau review]} & Hỗ trợ cập nhật bố cục HTML/CSS, mã vẽ poster A0 và định dạng mẫu LaTeX chuẩn học thuật. & Cả nhóm rà soát nội dung kỹ thuật, tự thực hiện kiểm thử Android 13, cập nhật ảnh chụp thật và liên kết công khai. \\
+\hline
+Thử nghiệm người dùng \& Phân tích kết quả & None -- L0 & Không sử dụng AI để sinh dữ liệu thử nghiệm hay phản hồi người dùng. & Cao Thượng, Kim Loan và nhóm trực tiếp tổ chức phiên thử với $\ge 5$ người ngoài nhóm, tổng hợp \texttt{survey.csv} và diễn giải kết quả thật. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Danh mục liên kết và trạng thái minh chứng nộp bài}
+Bảng~\ref{tab:submission-links} tổng hợp toàn bộ các đường dẫn và tài liệu bắt buộc theo Mục 7 của đề Assignment 3.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.16}
+\caption{Danh mục liên kết các sản phẩm và minh chứng nộp bài Assignment 3}
+\label{tab:submission-links}
+\begin{tabularx}{\linewidth}{|L{38mm}|Y|}
+\hline
+\rowcolor{tableHeadBg}
+\textbf{Hạng mục yêu cầu} & \textbf{Liên kết / Vị trí minh chứng} \\
+\hline
+GitHub Organization \& Repositories & \href{\repo}{\texttt{github.com/RuMeoDiNhau/Mobile\_Wifi\_Optimizer}} và \href{\wiki}{GitHub Wiki} \textit{(xác nhận thêm link Organization nếu có)}. \\
+\hline
+GitHub Project & \textit{[Điền link công khai GitHub Project bảng công việc của nhóm]}. \\
+\hline
+Android APK (API 33) & \href{\repo/releases}{\texttt{GitHub Releases}} --- \textit{[Bổ sung link tải trực tiếp APK bản v1.1.0 đã ký và mã SHA-256]}. \\
+\hline
+Product Landing Page & \textit{[Điền URL GitHub Pages công khai sau khi chạy workflow Publish landing page]}. \\
+\hline
+Product Showcase Poster (A0 PDF) & Tệp \texttt{report/poster-A0.pdf} ($841 \times 1189\text{ mm}$) --- \textit{[Bổ sung link truy cập trực tiếp cho giảng viên]}. \\
+\hline
+Figma \& Behance (BTL2) & \href{\figma}{Figma Design \& Prototype}; \href{\behance}{Behance Case Study}. \\
+\hline
+Testing Evidence & Bộ test tự động (\texttt{app/src/test/}, \texttt{tests/}, \texttt{backend/server.test.mjs}), artifact CI (JUnit XML + Lint HTML), \texttt{report/evidence/BUILD.md} và \texttt{ANDROID\_13.md}. \\
+\hline
+User Evaluation Evidence & \texttt{report/evidence/USER\_TEST.md}, \texttt{survey.csv} và \textit{[Bổ sung link minh chứng ẩn danh sau khi thử với $\ge 5$ người ngoài nhóm]}. \\
+\hline
+Application Monitoring & \texttt{backend/monitoring/prometheus.yml}, endpoint \texttt{/v1/summary}, \texttt{/metrics} và \textit{[Bổ sung ảnh chụp/bản xuất số liệu có mốc UTC]}. \\
+\hline
+AI Contribution Documentation & Mục 6.1 của báo cáo này và tệp \texttt{AI\_ASSISTANCE.md} trong repository. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Tài liệu tham khảo}
+\begingroup
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{9}
+\bibitem{android-wifi} Android Developers. \textit{Wi-Fi Overview and ConnectivityManager NetworkCallback API}. \url{https://developer.android.com/develop/connectivity/wifi/wifi-scan}
+\bibitem{android-location} Android Developers. \textit{Request Location Permissions and Fused Location Provider API}. \url{https://developer.android.com/develop/sensors-and-location/location}
+\bibitem{android-backup} Android Developers. \textit{Back up user data with Auto Backup and Data Extraction Rules}. \url{https://developer.android.com/identity/data/autobackup}
+\bibitem{compose} Android Developers. \textit{Jetpack Compose and App Architecture Guide}. \url{https://developer.android.com/topic/architecture}
+\bibitem{osmdroid} OSMDroid Contributors. \textit{OpenStreetMap-Tools for Android (osmdroid)}. \url{https://github.com/osmdroid/osmdroid}
+\bibitem{prometheus} Prometheus Authors. \textit{Prometheus Exposition Formats and Monitoring Guide}. \url{https://prometheus.io/docs/instrumenting/exposition_formats/}
+\bibitem{nodejs} OpenJS Foundation. \textit{Node.js v24 HTTP Server and Test Runner Documentation}. \url{https://nodejs.org/api/test.html}
+\bibitem{course-lms} Bộ môn Công nghệ Phần mềm, Khoa KH\&KTMT -- ĐH Bách Khoa TP.HCM. \textit{CO3043 Assignment 3: Mobile Application Development, Release, and Evaluation}, BK-LMS, 2026.
+\end{thebibliography}
+\endgroup

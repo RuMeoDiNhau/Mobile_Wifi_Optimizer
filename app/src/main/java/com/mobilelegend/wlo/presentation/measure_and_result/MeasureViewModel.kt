@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 
 /** Owns one benchmark and the immutable measurements retained for this app session. */
 class MeasureViewModel(
-    private val performBenchmarkUseCase: PerformBenchmarkUseCase
+    private val performBenchmarkUseCase: PerformBenchmarkUseCase,
+    private val recordEvent: (suspend (String, UseCaseCategory) -> Unit)? = null
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(MeasureUiState())
     val uiState: StateFlow<MeasureUiState> = _uiState.asStateFlow()
@@ -96,12 +97,25 @@ class MeasureViewModel(
                                 status = if (state.status is MeasureStatus.Measuring) MeasureStatus.Cancelled else state.status
                             )
                         }
+                        val outcome = when (val status = _uiState.value.status) {
+                            is MeasureStatus.Completed -> if (status.score.pingSuccessful == true &&
+                                status.score.tcpFailurePercent == 0) "completed" else "degraded"
+                            is MeasureStatus.Failed -> "failed"
+                            else -> "cancelled"
+                        }
+                        track(outcome, category)
                     }
                 }
             }
+            track("started", category)
             job.start()
             true
         }
+
+    private fun track(event: String, category: UseCaseCategory) {
+        val sink = recordEvent ?: return
+        viewModelScope.launch { sink(event, category) }
+    }
 
     /** Rename/bookmark the existing record. A stale result cannot recreate a deleted record. */
     fun saveSpotToHistory(name: String, score: LocationScore) {

@@ -107,8 +107,9 @@ fun HomeScreen(
     onOpenLocationSettings: () -> Unit,
     onOpenWifiSettings: () -> Unit,
     radarNotice: @Composable () -> Unit,
-    onNotificationClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotification: Boolean = false,
+    onNotificationClick: () -> Unit = {}
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var showAllPlaces by remember { mutableStateOf(false) }
@@ -132,8 +133,9 @@ fun HomeScreen(
         ) {
             // 1. Header
             AppTopHeader(
-                overline = "CHÀO BUỔI SÁNG",
+                overline = "TRANG CHỦ",
                 title = "Tìm Wi-Fi tốt gần bạn",
+                hasUnreadNotification = hasUnreadNotification,
                 onNotificationClick = onNotificationClick
             )
 

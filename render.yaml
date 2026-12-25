@@ -1,0 +1,17 @@
+# Render Blueprint for Wi-Fi Location Optimizer Backend (Free Tier, HTTPS)
+# Deploy: Render Dashboard -> New + -> Blueprint -> Select this repository -> Apply
+services:
+  - type: web
+    name: wlo-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: WLO_HOST
+        value: 0.0.0.0
+      - key: WLO_DATA_FILE
+        value: /srv/wlo/data/events.json
+      - key: WLO_METRICS_TOKEN
+        generateValue: true

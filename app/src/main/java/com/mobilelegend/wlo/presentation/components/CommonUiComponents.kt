@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mobilelegend.wlo.presentation.measure_and_result.SavedSpotItem
 import com.mobilelegend.wlo.presentation.navigation.Screen
 import com.mobilelegend.wlo.presentation.theme.CardBorder
 import com.mobilelegend.wlo.presentation.theme.DividerLight
@@ -78,7 +79,7 @@ fun AppTopHeader(
     overline: String,
     title: String,
     modifier: Modifier = Modifier,
-    hasUnreadNotification: Boolean = true,
+    hasUnreadNotification: Boolean = false,
     onNotificationClick: () -> Unit = {}
 ) {
     Row(
@@ -381,11 +382,12 @@ fun WloBottomNavigationBar(
 }
 
 /**
- * ADDED: BottomSheet Thông báo khi người dùng bấm vào biểu tượng chuông (loại bỏ nút chết).
+ * BottomSheet Thông báo hiển thị các kết quả đo gần đây thực tế trong phiên hiện tại.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsBottomSheet(
+    recentSpots: List<SavedSpotItem> = emptyList(),
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState()
@@ -403,31 +405,37 @@ fun NotificationsBottomSheet(
                 .padding(bottom = 24.dp)
         ) {
             Text(
-                text = "Thông báo mạng Wi-Fi",
+                text = "Hoạt động đo trong phiên",
                 fontSize = 19.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = TextPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Cập nhật chất lượng tín hiệu mới nhất quanh khu vực của bạn",
+                text = "Tổng hợp các lượt đo Wi-Fi thực tế bạn đã thực hiện",
                 fontSize = 13.sp,
                 color = TextMuted
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            NotificationItemRow(
-                icon = Icons.Default.Wifi,
-                title = "The Workshop Coffee đạt 94/100 điểm",
-                subtitle = "Tốc độ đo gần nhất 128 Mbps · Độ trễ 12 ms (15 phút trước)"
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            NotificationItemRow(
-                icon = Icons.Default.CheckCircle,
-                title = "Hoàn thành 12 lượt đo đóng góp",
-                subtitle = "Thêm 3 lượt đo nữa để nâng cấp lên Cấp 05 – Chuyên gia Wi-Fi"
-            )
+            if (recentSpots.isEmpty()) {
+                NotificationItemRow(
+                    icon = Icons.Default.Wifi,
+                    title = "Chưa có lượt đo nào trong phiên",
+                    subtitle = "Hãy mở tab Đo mạng để kiểm tra chất lượng Wi-Fi tại vị trí hiện tại của bạn."
+                )
+            } else {
+                recentSpots.asReversed().take(5).forEachIndexed { index, spot ->
+                    if (index > 0) Spacer(modifier = Modifier.height(10.dp))
+                    val ssid = networkName(spot.score.measurement?.ssid)
+                    NotificationItemRow(
+                        icon = if (spot.score.isRecommended) Icons.Default.CheckCircle else Icons.Default.Wifi,
+                        title = "${spot.spotName} đạt ${spot.score.finalScore}/100 điểm",
+                        subtitle = "$ssid · Liên kết ${linkSpeedText(spot.score.rawLinkSpeedMbps)} · ${pingText(spot.score.rawPingMs, spot.score.pingSuccessful)}"
+                    )
+                }
+            }
         }
     }
 }

@@ -25,6 +25,7 @@ import com.mobilelegend.wlo.data.sensor.DeviceLocationProvider
 import com.mobilelegend.wlo.data.sensor.LocationRequestStatus
 import com.mobilelegend.wlo.data.sensor.ReverseGeocoder
 import com.mobilelegend.wlo.data.sensor.coordinateCacheKey
+import com.mobilelegend.wlo.data.repository_impl.WloWebService
 import com.mobilelegend.wlo.presentation.components.placesWithDistances
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -52,6 +53,7 @@ fun AppNavigation(
     navController: NavHostController,
     liveRadarViewModel: LiveRadarViewModel,
     measureViewModel: MeasureViewModel,
+    webService: WloWebService,
     onOpenLocationSettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenWifiSettings: () -> Unit,
@@ -73,11 +75,17 @@ fun AppNavigation(
     var demoPlaces by remember { mutableStateOf(DefaultWifiPlaces) }
     var inspectedPlace by remember { mutableStateOf<WifiPlaceItem?>(null) }
     var showNotificationsSheet by remember { mutableStateOf(false) }
+    var seenMeasurementCount by remember { mutableStateOf(0) }
 
     val radarState by liveRadarViewModel.uiState.collectAsStateWithLifecycle()
     val selectedNeed = radarState.selectedNeed
     val measureState by measureViewModel.uiState.collectAsStateWithLifecycle()
     val readiness = radarState.readiness(measureState.isBenchmarkRunning)
+    val hasUnreadNotifications = measureState.savedSpots.size > seenMeasurementCount
+    val openNotifications: () -> Unit = {
+        seenMeasurementCount = measureState.savedSpots.size
+        showNotificationsSheet = true
+    }
 
     // Pure projection of the ViewModel store: composition never inserts measurements.
     val places = placesWithDistances(measureState.savedSpots.asReversed().mapNotNull { spot ->
@@ -215,7 +223,8 @@ fun AppNavigation(
                         inspectedPlace = place
                         navigateToTab(Screen.NetworkMeasure)
                     },
-                    onNotificationClick = { showNotificationsSheet = true }
+                    hasUnreadNotification = hasUnreadNotifications,
+                    onNotificationClick = openNotifications
                 )
             }
 
@@ -236,7 +245,8 @@ fun AppNavigation(
                         startCurrentNetworkMeasurement()
                     },
                     onSearchAddress = { query -> reverseGeocoder.searchAddress(query) },
-                    onNotificationClick = { showNotificationsSheet = true }
+                    hasUnreadNotification = hasUnreadNotifications,
+                    onNotificationClick = openNotifications
                 )
             }
 
@@ -245,12 +255,14 @@ fun AppNavigation(
                 NetworkMeasureScreen(
                     liveRadarViewModel = liveRadarViewModel,
                     measureViewModel = measureViewModel,
+                    webService = webService,
                     inspectedPlace = inspectedPlace,
                     onOpenLocationSettings = onOpenLocationSettings,
                     onOpenAppSettings = onOpenAppSettings,
                     onMeasureCurrentNetwork = startCurrentNetworkMeasurement,
                     onOpenWifiSettings = onOpenWifiSettings,
-                    onNotificationClick = { showNotificationsSheet = true }
+                    hasUnreadNotification = hasUnreadNotifications,
+                    onNotificationClick = openNotifications
                 )
             }
 
@@ -270,26 +282,36 @@ fun AppNavigation(
                         inspectedPlace = place
                         navigateToTab(Screen.NetworkMeasure)
                     },
-                    onNotificationClick = { showNotificationsSheet = true }
+                    onRenameSessionSpot = measureViewModel::saveSpotToHistory,
+                    hasUnreadNotification = hasUnreadNotifications,
+                    onNotificationClick = openNotifications
                 )
             }
 
             // Tab 5: Cá nhân (anh5.png)
             composable(Screen.Profile.route) {
+                val analyticsEnabled by webService.isAnalyticsEnabled.collectAsStateWithLifecycle()
                 ProfileScreen(
                     selectedNeed = selectedNeed,
                     totalMeasurements = measureState.savedSpots.size,
+                    savedCount = measureState.savedSpots.count { it.isSaved },
+                    bestScore = measureState.savedSpots.maxOfOrNull { it.score.finalScore },
+                    analyticsAvailable = webService.isConfigured,
+                    analyticsEnabled = analyticsEnabled,
+                    onAnalyticsChanged = webService::setAnalyticsEnabled,
                     onCycleNeed = liveRadarViewModel::cycleNeed,
                     onOpenAppSettings = onOpenAppSettings,
-                    onNotificationClick = { showNotificationsSheet = true }
+                    hasUnreadNotification = hasUnreadNotifications,
+                    onNotificationClick = openNotifications
                 )
             }
         }
     }
 
-    // ADDED: BottomSheet thông báo dùng chung khi bấm nút chuông ở cả 5 màn hình
+    // BottomSheet thông báo dùng chung khi bấm nút chuông ở cả 5 màn hình
     if (showNotificationsSheet) {
         NotificationsBottomSheet(
+            recentSpots = measureState.savedSpots,
             onDismiss = { showNotificationsSheet = false }
         )
     }

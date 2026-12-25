@@ -4,22 +4,47 @@
 
 **Môn học:** Phát triển Ứng dụng trên Thiết bị Di động
 
+## Assignment 3 — Build, Kiểm Thử và Triển Khai
+
+Mở thư mục gốc bằng Android Studio (JDK 17, Android SDK 34), chạy Gradle Sync rồi chạy cấu hình `app`.
+
+```powershell
+# Chạy toàn bộ unit test Android (app/src/test + tests/src/test)
+.\gradlew.bat --no-daemon :app:testDebugUnitTest
+
+# Kiểm tra Android Lint
+.\gradlew.bat --no-daemon :app:lintDebug
+
+# Build APK Debug
+.\gradlew.bat --no-daemon :app:assembleDebug
+
+# Build APK Release có tích hợp Backend HTTPS
+.\gradlew.bat --no-daemon -PwloBackendUrl=https://YOUR_HOST :app:assembleRelease
+
+# Chạy kiểm thử tự động Backend Node.js 24
+node --test backend/server.test.mjs
+```
+
+- [Báo cáo, poster A0 và checklist phát hành](report/SUBMISSION.md)
+- [Backend Node.js và giám sát Prometheus](backend/README.md)
+- [Đặc tả OpenAPI 3.0 của Backend thực tế](swagger.yaml)
+- [Landing page sản phẩm](docs/landing-page/index.html)
+- [Khai báo sử dụng AI](AI_ASSISTANCE.md)
+
 ---
 
 ## 🌟 Tính Năng Cốt Lõi (MVP Features)
 
 1. **Live Wi-Fi Radar (La bàn Sóng Thời Gian Thực):**
-   * Người dùng chỉ cần mở app và di chuyển trong phòng. Đồng hồ Gauge đo cường độ dBm và phân cấp màu sắc (Xanh lá $\ge -60\text{dBm}$, Vàng $-61 \to -75\text{dBm}$, Đỏ $\le -76\text{dBm}$) liên tục mỗi 1 giây.
-   * Giải quyết triệt để vấn đề "ma sát hành vi" (không bắt người dùng phải bấm đo thủ công liên tục).
+   * Tab Đo hiển thị cường độ tín hiệu khi có mẫu Wi-Fi hợp lệ. Tần suất mẫu phụ thuộc Android và thiết bị.
 2. **One-Tap Benchmark (Kiểm định Nhu cầu 1-Chạm):**
    * Khi tìm được vị trí ưng ý, người dùng chọn mục đích sử dụng (**Gaming**, **Study/Download**, **Video Call**) và bấm kiểm tra.
-   * Hệ thống tự động kích hoạt tiến trình đo 3 giây (đo 3 gói tin Socket tới `1.1.1.1:53`, đọc RSSI và LinkSpeed).
+   * Một lượt đo có tối đa 10 giây, thực hiện 3 lần thử mở kết nối TCP tới `1.1.1.1:53` và đọc RSSI cùng tốc độ liên kết Wi-Fi.
 3. **Scoring Engine (Thuật toán Chuẩn hóa & Chấm điểm 0 - 100):**
    * Áp dụng công thức chuẩn hóa các thông số thô và nhân bộ trọng số riêng cho từng Use Case.
    * Tự động đưa ra lời nhận xét và khuyến nghị thông minh.
 4. **Session History & Comparison (So Sánh Vị Trí Trong Phiên):**
-   * Cho phép đặt tên và lưu tạm các vị trí đã đo (VD: Bàn học, Giường ngủ, Cửa sổ...).
-   * Bảng so sánh Bottom Sheet tự động highlight và trao huy hiệu **"TỐT NHẤT"** cho vị trí có điểm cao nhất.
+   * Lượt đo và dấu yêu thích lưu trong phiên. Bảng so sánh xếp kết quả theo từng nhu cầu sử dụng.
 5. **Smart Permission & GPS Handler:**
    * Tự động phát hiện thiếu quyền vị trí hoặc dịch vụ GPS đang tắt, cung cấp nút 1-chạm đưa thẳng vào Cài đặt hệ thống.
 
@@ -33,7 +58,7 @@
   * `core/`: Xử lý quyền vị trí (`PermissionHelper`), đo độ trễ TCP Socket (`PingTester`).
   * `data/`: Cảm biến đọc sóng đa phiên bản Android 11 & 12+ (`WifiScanner`), `WifiRepositoryImpl`.
   * `domain/`: Scoring Engine (`CalculateScoreUseCase`), Live Stream (`StreamLiveWifiUseCase`), Benchmark (`PerformBenchmarkUseCase`).
-  * `presentation/`: Các màn hình Compose (`LiveRadarScreen`, `MeasureScreen`, `ResultScreen`, `SessionHistoryBottomSheetContent`).
+  * `presentation/`: Compose, ViewModel, điều hướng và lịch sử (`NetworkMeasureScreen`, `SavedPlacesScreen`, `WifiMapScreen`).
 * **Bất đồng bộ:** Kotlin Coroutines & Flow (`Dispatchers.IO` cho phần cứng/mạng, `Dispatchers.Main` cho UI).
 
 ---
@@ -41,34 +66,40 @@
 ## 📂 Cấu Trúc Mã Nguồn
 
 ```text
-app/src/
-├── main/
-│   ├── AndroidManifest.xml
-│   └── java/com/mobilelegend/wlo/
-│       ├── MainActivity.kt
-│       ├── core/
-│       │   ├── network/PingTester.kt
-│       │   └── permissions/PermissionHelper.kt
-│       ├── data/
-│       │   ├── model/ (WifiMetric.kt, PingResult.kt)
-│       │   ├── repository_impl/WifiRepositoryImpl.kt
-│       │   └── sensor/WifiScanner.kt
-│       ├── domain/
-│       │   ├── model/ (LocationScore.kt, UseCaseCategory.kt, UseCaseWeight.kt, LiveRadarData.kt)
-│       │   ├── repository/WifiRepository.kt
-│       │   └── usecase/ (CalculateScoreUseCase.kt, StreamLiveWifiUseCase.kt, PerformBenchmarkUseCase.kt)
-│       └── presentation/
-│           ├── components/ (SignalGaugeIndicator.kt, ScoreCircleCard.kt, PermissionBanner.kt)
-│           ├── live_radar/ (LiveRadarScreen.kt, LiveRadarViewModel.kt, LiveRadarUiState.kt)
-│           ├── measure_and_result/ (MeasureScreen.kt, ResultScreen.kt, MeasureViewModel.kt, ...)
-│           ├── navigation/ (Screen.kt, AppNavigation.kt)
-│           └── theme/ (Color.kt, Theme.kt, Type.kt)
-└── test/
-    └── java/com/mobilelegend/wlo/
-        ├── core/network/PingTesterTest.kt
-        ├── domain/model/UseCaseWeightTest.kt
-        ├── domain/usecase/CalculateScoreUseCaseTest.kt
-        └── presentation/measure_and_result/MeasureSessionTest.kt
+Mobile_Wifi_Optimizer/
+├── app/src/
+│   ├── main/
+│   │   ├── AndroidManifest.xml
+│   │   ├── res/ (drawable/ic_launcher_*, mipmap-anydpi-v26/, xml/backup_rules.xml, xml/data_extraction_rules.xml)
+│   │   └── java/com/mobilelegend/wlo/
+│   │       ├── MainActivity.kt
+│   │       ├── core/
+│   │       │   ├── network/ (PingTester.kt, BenchmarkNetworkGuard.kt)
+│   │       │   └── permissions/ (PermissionHelper.kt)
+│   │       ├── data/
+│   │       │   ├── model/ (WifiMetric.kt, PingResult.kt)
+│   │       │   ├── repository_impl/ (WifiRepositoryImpl.kt, WloWebService.kt)
+│   │       │   └── sensor/ (WifiScanner.kt, AndroidWifiBenchmarkSession.kt, DeviceLocationProvider.kt, ReverseGeocoder.kt, ...)
+│   │       ├── domain/
+│   │       │   ├── model/ (LocationScore.kt, UseCaseCategory.kt, UseCaseWeight.kt, LiveRadarData.kt, BenchmarkReadiness.kt, ...)
+│   │       │   ├── repository/ (WifiRepository.kt, WifiBenchmarkSession.kt)
+│   │       │   └── usecase/ (CalculateScoreUseCase.kt, StreamLiveWifiUseCase.kt, PerformBenchmarkUseCase.kt)
+│   │       └── presentation/
+│   │           ├── components/ (CommonUiComponents.kt, PermissionBanner.kt, MeasuredWifiPlace.kt, ...)
+│   │           ├── home/ (HomeScreen.kt, HomeRecommendations.kt)
+│   │           ├── live_radar/ (LiveRadarViewModel.kt, LiveRadarUiState.kt)
+│   │           ├── map/ (WifiMapScreen.kt, MapContent.kt, MapMarkerDrawables.kt, MapVisualConfig.kt)
+│   │           ├── measure_and_result/ (NetworkMeasureScreen.kt, MeasureViewModel.kt, SessionHistoryBottomSheetContent.kt, ...)
+│   │           ├── navigation/ (AppNavigation.kt, Screen.kt, SelectedMeasurement.kt)
+│   │           ├── profile/ (ProfileScreen.kt)
+│   │           ├── saved/ (SavedPlacesScreen.kt, SavedPlacesContent.kt)
+│   │           └── theme/ (Color.kt, Theme.kt, Type.kt)
+│   └── test/java/com/mobilelegend/wlo/ (6 unit test suites cốt lõi)
+├── tests/src/test/kotlin/com/mobilelegend/wlo/regression/ (23 regression & web-service test suites)
+├── backend/ (server.mjs, server.test.mjs, Dockerfile, monitoring/prometheus.yml)
+├── docs/ (landing-page/, behance-case-study/, architecture.md, WIKI.md, USER_GUIDE.md)
+├── report/ (main.tex, content/, evidence/, poster.py, poster-A0.pdf)
+└── .github/workflows/ (assignment3-ci.yml, assignment3-release.yml, assignment3-pages.yml)
 ```
 
 ---

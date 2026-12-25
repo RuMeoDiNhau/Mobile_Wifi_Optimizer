@@ -1,0 +1,38 @@
+\section{Trải nghiệm người dùng và quy trình phát triển}
+
+\subsection{Luồng người dùng chính}
+\begin{enumerate}
+  \item \textbf{Luồng đo, đặt tên và so sánh hai chỗ ngồi:} Tại tab \textit{Trang chủ}, người dùng chọn nhu cầu (\textit{Làm việc}, \textit{Họp video}, \textit{Chơi game} hoặc \textit{Thư giãn}; trong đó Làm việc và Thư giãn dùng chung bộ trọng số Học tập \& Tải tệp). Bấm nút nổi ``Đo Wi-Fi tại đây'' hoặc chuyển sang tab \textit{Đo mạng}. Nếu thiếu quyền vị trí chính xác, tắt GPS hoặc tắt Wi-Fi, banner hướng dẫn hiển thị nút 1-chạm mở đúng mục Cài đặt Android. Sau khi đo xong chỗ A, người dùng có thể bấm ``Đặt tên vị trí'' (VD: \textit{Bàn học}), di chuyển sang chỗ B trên cùng mạng Wi-Fi để đo lại, rồi mở tab \textit{Đã lưu} $\rightarrow$ \textit{Lịch sử đo mạng} để xem bảng xếp hạng trong cùng nhóm nhu cầu.
+  \item \textbf{Luồng khám phá Bản đồ Wi-Fi:} Tại tab \textit{Bản đồ}, người dùng xem vị trí GPS hiện tại kèm vòng tròn sai số và địa chỉ đã giải mã, chuyển đổi lớp Đường phố/Vệ tinh, bật/tắt Follow-Me, tìm địa chỉ thực tế hoặc chọn ghim của các lượt đo có tọa độ hợp lệ để xem chi tiết.
+  \item \textbf{Luồng quản lý phiên và quyền riêng tư:} Tại tab \textit{Cá nhân}, người dùng xem thống kê thực tế của phiên hiện tại (tổng lượt đo, số điểm đã lưu, điểm cao nhất, cấp độ phiên), đổi nhu cầu mặc định, mở cài đặt quyền vị trí, xem cam kết dữ liệu và bật/tắt tùy chọn chia sẻ thống kê ẩn danh.
+\end{enumerate}
+
+\subsection{Giao diện hiện thực và đối chiếu với thiết kế Figma}
+Ứng dụng giữ nguyên hệ màu nhận diện \textit{Light Emerald} (\texttt{\#0E6C50}, nền \texttt{\#F6F9F7}) và thanh điều hướng 5 tab từ Assignment 2, đồng thời điều chỉnh hợp lý theo ràng buộc kỹ thuật thực tế: (1) gộp chỉ số RSSI trực tiếp vào luồng tab Đo để giảm số bước chuyển màn hình; (2) thay thẻ tốc độ download/upload giả định bằng \textit{Tốc độ liên kết Wi-Fi (LinkSpeed)} và \textit{Độ trễ TCP} kèm ghi chú rõ phạm vi phép đo; (3) thay thế dữ liệu tài khoản và thông báo mẫu ở màn hình Cá nhân bằng dữ liệu thực tế sinh ra trong phiên; (4) bổ sung nút hủy phép đo, trạng thái rỗng/lỗi rõ ràng và biểu tượng ứng dụng adaptive icon riêng.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{evidence/screenshots/measure.png}{%
+  \includegraphics[height=68mm]{evidence/screenshots/home.png}\hspace{5mm}%
+  \includegraphics[height=68mm]{evidence/screenshots/measure.png}\hspace{5mm}%
+  \includegraphics[height=68mm]{evidence/screenshots/saved.png}%
+  \caption[Ảnh chụp màn hình thực tế từ bản APK phát hành]{Ảnh chụp màn hình thực tế từ bản APK phát hành: Trang chủ, Đo mạng và Đã lưu}
+}{%
+  \includegraphics[height=60mm]{../UI/anh1.png}\hspace{5mm}%
+  \includegraphics[height=60mm]{../UI/anh3.png}\hspace{5mm}%
+  \includegraphics[height=60mm]{../UI/anh4.png}%
+  \caption[Giao diện tham chiếu từ Assignment 2]{Giao diện tham chiếu từ Assignment 2 (cần thay bằng ảnh chụp APK thật tại \texttt{evidence/screenshots/})}
+}
+\label{fig:screens}
+\end{figure}
+
+\subsection{Quy trình phát triển, quản lý trên GitHub và thách thức}
+Mã nguồn được quản lý trên GitHub với nhánh chính \texttt{main} và nhánh phát triển \texttt{feature/wifi-testing}, tách bạch từng nhóm commit theo tính năng và bản sửa lỗi hồi quy (bảo toàn danh tính lượt đo, khóa phiên đo đồng thời, quyền vị trí, quản lý vòng đời radar, giới hạn thời gian đo 10 giây, trừ điểm TCP thất bại, tách dữ liệu demo khỏi khuyến nghị, nâng cấp bản đồ đa nguồn GPS).
+
+Trong quá trình hoàn thiện Assignment 3, nhóm gặp và đã giải quyết bốn thách thức kỹ thuật chính:
+\begin{itemize}
+  \item \textbf{Chính sách quyền Wi-Fi trên Android 12/13:} API cũ \texttt{WifiManager.connectionInfo} bị hạn chế và trả về \texttt{<unknown ssid>} nếu thiếu quyền vị trí chính xác hoặc GPS tắt; nhóm chuyển sang \texttt{NetworkCallback} với \texttt{FLAG\_INCLUDE\_LOCATION\_INFO} và kiểm tra điều kiện sẵn sàng tại biên thực thi.
+  \item \textbf{Vòng lặp vô hạn trong kiểm thử bất đồng bộ:} Suite \texttt{LiveRadarLifecycleTest} (30 test) ban đầu bị treo vĩnh viễn trong \texttt{runTest} do vòng polling điều kiện trong \texttt{viewModelScope} tiếp tục chạy trước khi \texttt{@After} kịp dọn \texttt{ViewModelStore}; nhóm đã bọc \texttt{store.clear()} vào khối \texttt{finally} ngay trong thân \texttt{runTest}.
+  \item \textbf{Lỗi Android Lint chặn quy trình CI/Release:} Quét \texttt{:app:lintDebug} phát hiện 68 lỗi gồm 12 lỗi domain không hợp lệ (\texttt{device\_*}) trong cấu hình backup XML và 56 lỗi xung đột phiên bản \texttt{androidx.fragment:1.0.0} bị kéo theo từ \texttt{play-services-location}; nhóm đã chuẩn hóa 5 domain chuẩn và ghim \texttt{androidx.fragment:fragment-ktx:1.6.2}.
+  \item \textbf{Tính nhất quán giữa UI và dữ liệu thật:} Rà soát toàn bộ 5 màn hình để loại bỏ dữ liệu mock ở màn hình Cá nhân, hộp thoại Thông báo, lỗi tô màu ghim tại điểm 89 trên bản đồ và gắn nút đặt tên vị trí vào hàm \texttt{saveSpotToHistory} có sẵn.
+\end{itemize}

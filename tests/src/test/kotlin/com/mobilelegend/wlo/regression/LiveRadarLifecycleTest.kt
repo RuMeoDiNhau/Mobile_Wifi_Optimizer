@@ -25,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -67,7 +68,17 @@ class LiveRadarLifecycleTest {
         Dispatchers.resetMain()
     }
 
-    @Test fun construction_and_background_refresh_do_not_access_hardware() = runTest(dispatcher) {
+    /** Clears ViewModelStore inside runTest before runTest drains virtual time on infinite radar polling. */
+    private fun runRadarTest(block: suspend TestScope.() -> Unit) = runTest(dispatcher) {
+        try {
+            block()
+        } finally {
+            store.clear()
+            runCurrent()
+        }
+    }
+
+    @Test fun construction_and_background_refresh_do_not_access_hardware() = runRadarTest {
         repeat(5) { viewModel.refreshHardwareStatus() }
         runCurrent()
         advanceTimeBy(10_000)
@@ -80,7 +91,7 @@ class LiveRadarLifecycleTest {
         assertFalse(state.readiness().canMeasure)
     }
 
-    @Test fun repeated_foreground_calls_create_one_collector() = runTest(dispatcher) {
+    @Test fun repeated_foreground_calls_create_one_collector() = runRadarTest {
         repeat(10) { viewModel.setForeground(true) }
         runCurrent()
         repeat(10) { viewModel.setForeground(true) }
@@ -92,7 +103,7 @@ class LiveRadarLifecycleTest {
         assertTrue(state.readiness().canMeasure)
     }
 
-    @Test fun stop_invalidates_immediately_then_cleans_up_and_stops_polling() = runTest(dispatcher) {
+    @Test fun stop_invalidates_immediately_then_cleans_up_and_stops_polling() = runRadarTest {
         viewModel.setForeground(true)
         runCurrent()
         viewModel.setForeground(false)
@@ -109,7 +120,7 @@ class LiveRadarLifecycleTest {
         assertNull(state.failure)
     }
 
-    @Test fun rapid_stop_start_before_dispatch_still_replaces_old_collector() = runTest(dispatcher) {
+    @Test fun rapid_stop_start_before_dispatch_still_replaces_old_collector() = runRadarTest {
         viewModel.setForeground(true)
         runCurrent()
         viewModel.setForeground(false)
@@ -120,7 +131,7 @@ class LiveRadarLifecycleTest {
         assertEquals(1, repository.maxActive)
     }
 
-    @Test fun refresh_waits_for_cleanup_and_coalesces_repeated_requests() = runTest(dispatcher) {
+    @Test fun refresh_waits_for_cleanup_and_coalesces_repeated_requests() = runRadarTest {
         val releaseCleanup = CompletableDeferred<Unit>()
         repository.cleanup = { withContext(NonCancellable) { releaseCleanup.await() } }
         viewModel.setForeground(true)
@@ -141,7 +152,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.LIVE, state.observation)
     }
 
-    @Test fun stop_during_refresh_cleanup_does_not_start_a_replacement() = runTest(dispatcher) {
+    @Test fun stop_during_refresh_cleanup_does_not_start_a_replacement() = runRadarTest {
         val releaseCleanup = CompletableDeferred<Unit>()
         repository.cleanup = { withContext(NonCancellable) { releaseCleanup.await() } }
         viewModel.setForeground(true)
@@ -160,7 +171,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.PAUSED, state.observation)
     }
 
-    @Test fun provider_reuses_radar_and_category_across_owner_recreation() = runTest(dispatcher) {
+    @Test fun provider_reuses_radar_and_category_across_owner_recreation() = runRadarTest {
         viewModel.selectCategory(UseCaseCategory.VIDEO_CALL)
         viewModel.setForeground(true)
         runCurrent()
@@ -174,7 +185,7 @@ class LiveRadarLifecycleTest {
         assertEquals(1, repository.maxActive)
     }
 
-    @Test fun store_clear_cancels_observation_and_pending_retries() = runTest(dispatcher) {
+    @Test fun store_clear_cancels_observation_and_pending_retries() = runRadarTest {
         repository.body = { throw IOException("fake source failure") }
         viewModel.setForeground(true)
         runCurrent()
@@ -186,7 +197,7 @@ class LiveRadarLifecycleTest {
         assertEquals(0, repository.active)
     }
 
-    @Test fun reopening_after_store_clear_uses_a_new_instance() = runTest(dispatcher) {
+    @Test fun reopening_after_store_clear_uses_a_new_instance() = runRadarTest {
         viewModel.setForeground(true)
         runCurrent()
         store.clear()
@@ -200,7 +211,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.LIVE, reopened.uiState.value.observation)
     }
 
-    @Test fun error_hides_previous_sample_and_retry_recovers() = runTest(dispatcher) {
+    @Test fun error_hides_previous_sample_and_retry_recovers() = runRadarTest {
         repository.body = { attempt ->
             emit(repository.metric)
             if (attempt == 1) { delay(100); throw IOException("fake failure") }
@@ -223,7 +234,7 @@ class LiveRadarLifecycleTest {
         assertEquals(0L, state.sampleAgeMs)
     }
 
-    @Test fun repeated_errors_stop_after_three_backoff_retries() = runTest(dispatcher) {
+    @Test fun repeated_errors_stop_after_three_backoff_retries() = runRadarTest {
         repository.body = { throw IOException("persistent") }
         viewModel.setForeground(true)
         runCurrent()
@@ -246,7 +257,7 @@ class LiveRadarLifecycleTest {
         assertEquals(1, repository.maxActive)
     }
 
-    @Test fun emitting_once_before_each_error_does_not_reset_retry_budget() = runTest(dispatcher) {
+    @Test fun emitting_once_before_each_error_does_not_reset_retry_budget() = runRadarTest {
         repository.body = { emit(repository.metric); throw IOException("emit then fail") }
         viewModel.setForeground(true)
         runCurrent()
@@ -257,7 +268,7 @@ class LiveRadarLifecycleTest {
         assertFalse(state.radarData.isSampleAvailable)
     }
 
-    @Test fun explicit_retry_recovers_after_automatic_budget_is_exhausted() = runTest(dispatcher) {
+    @Test fun explicit_retry_recovers_after_automatic_budget_is_exhausted() = runRadarTest {
         repository.body = { throw IOException("persistent") }
         viewModel.setForeground(true)
         runCurrent()
@@ -271,7 +282,7 @@ class LiveRadarLifecycleTest {
         assertTrue(state.readiness().canMeasure)
     }
 
-    @Test fun security_exception_waits_without_automatic_registration_retries() = runTest(dispatcher) {
+    @Test fun security_exception_waits_without_automatic_registration_retries() = runRadarTest {
         repository.body = { throw SecurityException("revoked during registration") }
         viewModel.setForeground(true)
         runCurrent()
@@ -288,7 +299,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.LIVE, state.observation)
     }
 
-    @Test fun permission_revoke_and_regrant_cancels_then_recovers() = runTest(dispatcher) {
+    @Test fun permission_revoke_and_regrant_cancels_then_recovers() = runRadarTest {
         viewModel.setForeground(true)
         runCurrent()
         repository.access = repository.access.copy(fineLocation = false)
@@ -305,7 +316,7 @@ class LiveRadarLifecycleTest {
         assertTrue(state.readiness().canMeasure)
     }
 
-    @Test fun permission_transition_recovers_even_after_security_error() = runTest(dispatcher) {
+    @Test fun permission_transition_recovers_even_after_security_error() = runRadarTest {
         repository.body = { attempt ->
             if (attempt == 1) throw SecurityException("denied")
             emit(repository.metric)
@@ -323,7 +334,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.LIVE, state.observation)
     }
 
-    @Test fun disabled_location_does_not_collect_until_enabled() = runTest(dispatcher) {
+    @Test fun disabled_location_does_not_collect_until_enabled() = runRadarTest {
         repository.access = repository.access.copy(locationServiceEnabled = false)
         viewModel.setForeground(true)
         runCurrent()
@@ -337,7 +348,7 @@ class LiveRadarLifecycleTest {
         assertTrue(state.readiness().canMeasure)
     }
 
-    @Test fun wifi_disconnect_stops_stream_and_reconnects_without_manual_refresh() = runTest(dispatcher) {
+    @Test fun wifi_disconnect_stops_stream_and_reconnects_without_manual_refresh() = runRadarTest {
         viewModel.setForeground(true)
         runCurrent()
         repository.connected = false
@@ -353,7 +364,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.LIVE, state.observation)
     }
 
-    @Test fun normally_completed_stream_is_visible_as_failure_and_retried() = runTest(dispatcher) {
+    @Test fun normally_completed_stream_is_visible_as_failure_and_retried() = runRadarTest {
         repository.body = { emit(repository.metric) }
         viewModel.setForeground(true)
         runCurrent()
@@ -365,7 +376,7 @@ class LiveRadarLifecycleTest {
         assertEquals(RadarObservation.ERROR, state.observation)
     }
 
-    @Test fun silent_stream_expires_sample_at_five_seconds() = runTest(dispatcher) {
+    @Test fun silent_stream_expires_sample_at_five_seconds() = runRadarTest {
         repository.body = { emit(repository.metric); awaitCancellation() }
         viewModel.setForeground(true)
         runCurrent()
@@ -380,7 +391,7 @@ class LiveRadarLifecycleTest {
         assertEquals(1, repository.closed)
     }
 
-    @Test fun no_first_sample_also_times_out_without_inventing_age() = runTest(dispatcher) {
+    @Test fun no_first_sample_also_times_out_without_inventing_age() = runRadarTest {
         repository.body = { awaitCancellation() }
         viewModel.setForeground(true)
         runCurrent()
@@ -391,7 +402,7 @@ class LiveRadarLifecycleTest {
         assertNull(state.lastSampleElapsedMs)
     }
 
-    @Test fun stale_data_is_hidden_before_slow_cleanup_finishes() = runTest(dispatcher) {
+    @Test fun stale_data_is_hidden_before_slow_cleanup_finishes() = runRadarTest {
         val releaseCleanup = CompletableDeferred<Unit>()
         repository.body = { emit(repository.metric); awaitCancellation() }
         repository.cleanup = { withContext(NonCancellable) { releaseCleanup.await() } }
@@ -417,7 +428,7 @@ class LiveRadarLifecycleTest {
         assertEquals(1, repository.maxActive)
     }
 
-    @Test fun backgrounding_during_backoff_cancels_the_scheduled_retry() = runTest(dispatcher) {
+    @Test fun backgrounding_during_backoff_cancels_the_scheduled_retry() = runRadarTest {
         repository.body = { throw IOException("retry pending") }
         viewModel.setForeground(true)
         runCurrent()
@@ -430,7 +441,7 @@ class LiveRadarLifecycleTest {
         assertNull(state.failure)
     }
 
-    @Test fun source_error_during_cancelled_cleanup_cannot_overwrite_paused_state() = runTest(dispatcher) {
+    @Test fun source_error_during_cancelled_cleanup_cannot_overwrite_paused_state() = runRadarTest {
         repository.body = {
             emit(repository.metric)
             try { awaitCancellation() } finally { throw IOException("late cleanup error") }
@@ -445,7 +456,7 @@ class LiveRadarLifecycleTest {
         assertEquals(0, repository.active)
     }
 
-    @Test fun repeated_unavailable_samples_do_not_keep_watchdog_alive() = runTest(dispatcher) {
+    @Test fun repeated_unavailable_samples_do_not_keep_watchdog_alive() = runRadarTest {
         repository.metric = repository.metric.copy(isSampleAvailable = false)
         viewModel.setForeground(true)
         runCurrent()
@@ -456,7 +467,7 @@ class LiveRadarLifecycleTest {
         assertFalse(state.readiness().canMeasure)
     }
 
-    @Test fun healthy_samples_continue_without_timeout_or_extra_collectors() = runTest(dispatcher) {
+    @Test fun healthy_samples_continue_without_timeout_or_extra_collectors() = runRadarTest {
         viewModel.setForeground(true)
         runCurrent()
         advanceTimeBy(60_000)
@@ -467,7 +478,7 @@ class LiveRadarLifecycleTest {
         assertNull(state.failure)
     }
 
-    @Test fun late_noncancellable_emission_cannot_replace_paused_state() = runTest(dispatcher) {
+    @Test fun late_noncancellable_emission_cannot_replace_paused_state() = runRadarTest {
         var attemptedLateEmission = false
         repository.body = {
             emit(repository.metric)
@@ -489,7 +500,7 @@ class LiveRadarLifecycleTest {
         assertEquals(0, repository.active)
     }
 
-    @Test fun failed_condition_read_is_reported_and_recovers_when_reading_works() = runTest(dispatcher) {
+    @Test fun failed_condition_read_is_reported_and_recovers_when_reading_works() = runRadarTest {
         repository.conditionError = SecurityException("denied")
         viewModel.setForeground(true)
         runCurrent()
@@ -502,7 +513,7 @@ class LiveRadarLifecycleTest {
         assertEquals(1, repository.starts)
     }
 
-    @Test fun refresh_failure_is_handled_without_opening_source() = runTest(dispatcher) {
+    @Test fun refresh_failure_is_handled_without_opening_source() = runRadarTest {
         repository.refreshError = SecurityException("refresh denied")
         viewModel.setForeground(true)
         runCurrent()
@@ -513,7 +524,7 @@ class LiveRadarLifecycleTest {
         assertEquals(0, repository.starts)
     }
 
-    @Test fun radar_error_does_not_change_completed_measurement_identity_or_metrics() = runTest(dispatcher) {
+    @Test fun radar_error_does_not_change_completed_measurement_identity_or_metrics() = runRadarTest {
         val score = scoreA()
         val expected = networkMeasureContent(MeasureStatus.Completed(score), onlineRadar(), null)
         repository.body = { throw IOException("failed") }

@@ -1,0 +1,133 @@
+﻿% Biên dịch 2 lần bằng XeLaTeX từ thư mục report/:
+% xelatex -interaction=nonstopmode -halt-on-error -jobname=WiFi_Location_Optimizer_report main.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=27mm,bottom=24mm,left=24mm,right=24mm,headheight=36pt,headsep=10mm,footskip=12mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \setmainfont{DejaVu Serif}%
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont[Scale=0.86]{Consolas}%
+}{%
+  \setmonofont[Scale=0.86]{DejaVu Sans Mono}%
+}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,xcolor,array,booktabs,tabularx,longtable,colortbl}
+\usepackage{enumitem,fancyhdr,tocloft,caption,float,tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% Bảng màu học thuật chuẩn mẫu HCMUT CSE (chữ đen, liên kết xanh đậm, nền nhạt trung tính)
+\definecolor{textBlack}{HTML}{000000}
+\definecolor{linkBlue}{HTML}{0B3D91}
+\definecolor{tableHeadBg}{HTML}{EEF2F6}
+\definecolor{calloutBg}{HTML}{F7F8FA}
+\definecolor{calloutBorder}{HTML}{5B6B7C}
+\definecolor{diagBorder}{HTML}{1B4F72}
+\definecolor{diagFill}{HTML}{EBF5FB}
+\definecolor{diagWebFill}{HTML}{E8F6F3}
+\definecolor{diagWebBorder}{HTML}{117864}
+
+\usepackage[unicode,colorlinks=true,linkcolor=black,urlcolor=linkBlue,citecolor=linkBlue,
+  pdfauthor={L01_MôBiLe_Legend},
+  pdftitle={CO3043 - Assignment 3 - L01_MôBiLe_Legend - Wi-Fi Location Optimizer}]{hyperref}
+
+\color{textBlack}
+
+% Tên các danh mục tiếng Việt giống mẫu HCMUT CSE
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục Hình ảnh}
+\renewcommand{\listtablename}{Danh mục Bảng biểu}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+% Chấm dẫn cho cả mục cấp 1 trong Mục lục (giống mẫu báo cáo HCMUT)
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftbeforesecskip}{4pt}
+
+% Định dạng chú thích Hình / Bảng
+\captionsetup{font=small,labelfont=bf,textfont=it,skip=6pt}
+
+% Định dạng đoạn văn & danh sách học thuật
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{4pt}
+\linespread{1.15}
+\emergencystretch=1.5em
+\setlist[itemize]{itemsep=2pt,topsep=3pt,leftmargin=1.8em}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt,leftmargin=1.8em}
+\renewcommand{\arraystretch}{1.24}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Header & Footer chuẩn mẫu Bách Khoa (Logo + cùng font nội dung + đường kẻ mảnh)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{tabular}{@{}m{0.95cm}@{\hspace{0.28cm}}l@{}}
+    \includegraphics[height=0.88cm]{logo.png} &
+    \begin{tabular}{@{}l@{}}
+      {\small\bfseries Trường Đại Học Bách Khoa Tp. Hồ Chí Minh} \\
+      {\small Khoa Khoa Học và Kỹ Thuật Máy Tính}
+    \end{tabular}
+  \end{tabular}%
+}
+\fancyfoot[L]{{\footnotesize Assignment 3 -- Phát triển Ứng dụng trên Thiết bị Di động (CO3043)}}
+\fancyfoot[R]{{\footnotesize Trang \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Hộp ghi chú ngắn gọn, học thuật
+\newcommand{\notebox}[2]{%
+  \par\medskip\noindent
+  \fcolorbox{calloutBorder}{calloutBg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \small\textbf{#1:} #2%
+    }%
+  }\par\medskip
+}
+
+% Đường dẫn dùng chung trong toàn báo cáo
+\newcommand{\repo}{https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer}
+\newcommand{\wiki}{https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer/wiki}
+\newcommand{\figma}{https://www.figma.com/design/5bB0Rt6H2FeSDv4tS7e3zo/WIFI-OP?node-id=0-1}
+\newcommand{\behance}{https://www.behance.net/gallery/258860921/WIFI-OPTIMIZER}
+
+\begin{document}
+
+% 1. Trang bìa (không đánh số trang)
+\input{content/00-cover}
+
+% 2. Mục lục (đánh số trang bắt đầu từ 1, không header logo giống mẫu chuẩn)
+\setcounter{page}{1}
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+% 3. Danh mục Hình ảnh & Danh mục Bảng biểu
+\pagestyle{fancy}
+\listoffigures
+\vspace{8mm}
+\listoftables
+\clearpage
+
+% 4. Bảng phân công nhiệm vụ
+\input{content/00b-contributions}
+\clearpage
+
+% 5. Nội dung chính báo cáo Assignment 3
+\input{content/01-product}
+\input{content/02-architecture}
+\input{content/03-ux-team}
+\input{content/04-verification}
+\input{content/05-evaluation}
+\input{content/06-evidence}
+
+\end{document}

@@ -102,11 +102,12 @@ fun WifiMapScreen(
     locationRequest: LocationRequestState,
     onRefreshUserLocation: () -> Long?,
     onInspectPlace: (WifiPlaceItem) -> Unit,
+    modifier: Modifier = Modifier,
     resolvedAddress: String? = null,
     onMeasureHere: () -> Unit = {},
     onSearchAddress: suspend (String) -> SearchedMapLocation? = { null },
-    onNotificationClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    hasUnreadNotification: Boolean = false,
+    onNotificationClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -216,6 +217,7 @@ fun WifiMapScreen(
         AppTopHeader(
             overline = "KHÁM PHÁ XUNG QUANH",
             title = "Bản đồ Wi-Fi",
+            hasUnreadNotification = hasUnreadNotification,
             onNotificationClick = onNotificationClick
         )
         // ADDED: Hiển thị địa chỉ thật (Reverse Geocoding) hoặc tọa độ GPS thật để xác nhận vị trí hiện tại
@@ -470,7 +472,7 @@ fun WifiMapScreen(
                         val pinHexColor = when {
                             place.isDemo -> AndroidColor.GRAY
                             place.score >= 92 -> AndroidColor.parseColor("#0E6C50")
-                            place.score >= 85 && place.score != 89 -> AndroidColor.parseColor("#499377")
+                            place.score >= 85 -> AndroidColor.parseColor("#499377")
                             else -> AndroidColor.parseColor("#DF9A3B")
                         }
 

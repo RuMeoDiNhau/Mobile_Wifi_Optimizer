@@ -1,0 +1,43 @@
+\section{Kiểm thử, đảm bảo chất lượng và triển khai}
+
+\subsection{Chiến lược và kết quả kiểm thử tự động}
+Chiến lược kiểm thử gồm 3 lớp: (1) \textbf{Unit Test trên JVM} cho toàn bộ logic nghiệp vụ Android (Scoring Engine, PingTester, BenchmarkNetworkGuard, LiveRadar lifecycle, LocationRequestController, MapContent, SavedPlaces, BackupPolicy và WloWebService); (2) \textbf{Integration HTTP Test} bằng Node.js test runner cho Backend API với thư mục tạm cô lập; và (3) \textbf{Kiểm thử thủ công trên thiết bị Android 13 (API 33)} cho các kịch bản phụ thuộc phần cứng Wi-Fi/GPS thật.
+
+\input{content/test-status}
+
+\subsection{Ma trận kiểm thử nghiệm thu trên thiết bị Android 13 (API 33)}
+Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được lưu tại \texttt{report/evidence/ANDROID\_13.md}. Bảng~\ref{tab:device-qa} tóm tắt các tình huống trọng yếu cần xác nhận trên bản APK đã ký.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận kịch bản kiểm thử thủ công trên thiết bị Android 13 (API 33)}
+\label{tab:device-qa}
+\begin{tabularx}{\linewidth}{|C{13mm}|L{40mm}|Y|C{22mm}|}
+\hline
+\rowcolor{tableHeadBg}
+\textbf{Mã} & \textbf{Điều kiện \& thao tác} & \textbf{Kết quả kỳ vọng} & \textbf{Thực tế} \\
+\hline
+A01 & Tải APK qua link công khai (ngoài phiên đăng nhập GitHub) và cài lên API 33 & Cài đặt thành công, mở được ứng dụng, hiển thị đúng phiên bản \texttt{1.1.0} và icon WLO. & \textit{Chờ chạy} \\
+\hline
+A02--A03 & Tắt GPS; từ chối quyền vị trí hoặc chỉ cấp quyền gần đúng & Hiển thị banner hướng dẫn mở Cài đặt; chặn nút đo, không chấm điểm từ dữ liệu bị ẩn. & \textit{Chờ chạy} \\
+\hline
+A04--A05 & Tắt Wi-Fi (chỉ giữ 4G); ngắt Wi-Fi hoặc đổi SSID ngay trong lúc đang đo & Khóa nút đo khi không có Wi-Fi; hủy/báo lỗi an toàn khi đổi mạng, không lưu điểm giả. & \textit{Chờ chạy} \\
+\hline
+A06 & Đang đo rồi bấm Back, đổi tab hoặc bấm Home đưa app xuống nền & Hủy phép đo và đóng socket ngay; quay lại mở đo mới hoạt động bình thường. & \textit{Chờ chạy} \\
+\hline
+A07--A08 & Đo hai chỗ ngồi cùng SSID, đặt tên chỗ ngồi, mở Đã lưu \& Lịch sử so sánh & RSSI cập nhật theo mẫu Android; hai lượt cùng nhu cầu được xếp hạng đúng và giữ nguyên metadata gốc. & \textit{Chờ chạy} \\
+\hline
+A09--A10 & Ngắt mạng tới API gợi ý; bật rồi tắt công tắc thống kê và đo thử mỗi chế độ & Vẫn xem được điểm cục bộ khi mất API; \texttt{/metrics} chỉ tăng khi bật công tắc. & \textit{Chờ chạy} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Quy trình Build, CI/CD, triển khai và giới hạn hiện tại}
+Hệ thống tự động hóa build và phát hành gồm 3 workflow GitHub Actions nằm trong \texttt{.github/workflows/}:
+\begin{itemize}
+  \item \textbf{\texttt{assignment3-ci.yml} (CI kiểm tra tự động):} Chạy trên mỗi push/PR vào \texttt{main} và \texttt{feature/\allowbreak wifi-testing}; thực thi kiểm thử Node.js Backend, kiểm tra cú pháp JS của Landing Page, chạy Gradle \texttt{:app:testDebug\allowbreak UnitTest}, \texttt{:app:lintDebug}, \texttt{:app:assembleDebug} và tải lên artifact bằng chứng (JUnit XML, báo cáo HTML Lint, APK debug).
+  \item \textbf{\texttt{assignment3-release.yml} (Build Signed APK):} Kích hoạt thủ công khi phát hành; kiểm tra sức khỏe endpoint \texttt{WLO\_BACKEND\_URL/health} qua HTTPS, biên dịch và chạy unit test/lint bản Release có nhúng URL Backend, ký số APK bằng \texttt{apksigner} qua 4 GitHub Secrets (\texttt{WLO\_KEYSTORE\_B64}, \texttt{WLO\_KEYSTORE\_PASSWORD}, \texttt{WLO\_KEY\_ALIAS}, \texttt{WLO\_KEY\_PASSWORD}), xác minh chữ ký tương thích API 33 và xuất kèm \texttt{SHA256SUMS} cùng mã commit.
+  \item \textbf{\texttt{assignment3-pages.yml} (Publish Landing Page):} Triển khai tự động thư mục \texttt{docs/landing-page/} lên GitHub Pages từ nhánh \texttt{main}.
+\end{itemize}
+
+\textbf{Giới hạn của phiên bản 1.1.0:} (1) Dữ liệu lịch sử đo chỉ lưu theo phiên làm việc hiện tại trong RAM; (2) độ chính xác định vị trong nhà phụ thuộc chất lượng cảm biến GPS/Wi-Fi của từng máy; (3) phép đo kiểm tra độ trễ kết nối TCP tới \texttt{1.1.1.1:53} và LinkSpeed Wi-Fi cục bộ, chưa đo trực tiếp băng thông tải lên/xuống Internet hay ping tới từng máy chủ game cụ thể; (4) thống kê Prometheus mang tính tự nguyện (opt-in) và bỏ qua các sự kiện xảy ra khi mất kết nối Internet.

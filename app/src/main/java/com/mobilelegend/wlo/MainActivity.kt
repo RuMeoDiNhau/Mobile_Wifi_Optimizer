@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import com.mobilelegend.wlo.core.network.PingTester
 import com.mobilelegend.wlo.core.permissions.PermissionHelper
 import com.mobilelegend.wlo.data.repository_impl.WifiRepositoryImpl
+import com.mobilelegend.wlo.data.repository_impl.WloWebService
 import com.mobilelegend.wlo.data.sensor.WifiScanner
 import com.mobilelegend.wlo.domain.usecase.CalculateScoreUseCase
 import com.mobilelegend.wlo.domain.usecase.PerformBenchmarkUseCase
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
         val wifiScanner = WifiScanner(applicationContext)
         val pingTester = PingTester()
         val wifiRepository = WifiRepositoryImpl(wifiScanner, pingTester, permissionHelper, applicationContext)
+        val webService = WloWebService(applicationContext, BuildConfig.WLO_BACKEND_URL)
 
         // 2. Khởi tạo UseCases
         val streamLiveWifiUseCase = StreamLiveWifiUseCase(wifiRepository)
@@ -64,7 +66,7 @@ class MainActivity : ComponentActivity() {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
                 LiveRadarViewModel::class.java -> LiveRadarViewModel(streamLiveWifiUseCase, wifiRepository) as T
-                MeasureViewModel::class.java -> MeasureViewModel(performBenchmarkUseCase) as T
+                MeasureViewModel::class.java -> MeasureViewModel(performBenchmarkUseCase, webService::record) as T
                 else -> error("Unknown ViewModel: $modelClass")
             }
         })
@@ -85,6 +87,7 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         liveRadarViewModel = liveRadarViewModel,
                         measureViewModel = measureViewModel,
+                        webService = webService,
                         onOpenLocationSettings = {
                             startActivity(permissionHelper.createLocationSettingsIntent())
                         },

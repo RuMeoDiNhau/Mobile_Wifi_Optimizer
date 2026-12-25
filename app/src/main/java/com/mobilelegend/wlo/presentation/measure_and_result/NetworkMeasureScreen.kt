@@ -29,12 +29,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mobilelegend.wlo.data.repository_impl.WloWebService
 import com.mobilelegend.wlo.presentation.components.AppTopHeader
 import com.mobilelegend.wlo.presentation.components.MeasurementReadinessNotice
 import com.mobilelegend.wlo.presentation.components.RadarObservationNotice
@@ -58,6 +68,7 @@ import com.mobilelegend.wlo.presentation.components.PulseWaveIcon
 import com.mobilelegend.wlo.presentation.components.WifiPlaceItem
 import com.mobilelegend.wlo.presentation.components.MISSING_METRIC
 import com.mobilelegend.wlo.presentation.live_radar.LiveRadarViewModel
+import com.mobilelegend.wlo.presentation.live_radar.RadarObservation
 import com.mobilelegend.wlo.presentation.theme.AccentEmerald
 import com.mobilelegend.wlo.presentation.theme.AppBackground
 import com.mobilelegend.wlo.presentation.theme.CardBorder
@@ -77,19 +88,43 @@ import java.util.Locale
 fun NetworkMeasureScreen(
     liveRadarViewModel: LiveRadarViewModel,
     measureViewModel: MeasureViewModel,
+    webService: WloWebService,
     inspectedPlace: WifiPlaceItem?,
     onOpenLocationSettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenWifiSettings: () -> Unit,
     onMeasureCurrentNetwork: () -> Unit,
-    onNotificationClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotification: Boolean = false,
+    onNotificationClick: () -> Unit = {}
 ) {
     val radarState by liveRadarViewModel.uiState.collectAsStateWithLifecycle()
     val measureState by measureViewModel.uiState.collectAsStateWithLifecycle()
 
     val isMeasuring = measureState.isBenchmarkRunning
     val content = networkMeasureContent(measureState.status, radarState, inspectedPlace)
+    val completedScore = if (inspectedPlace == null) {
+        (measureState.status as? MeasureStatus.Completed)?.score
+    } else null
+    val activeSpotRecord = completedScore?.measurement?.id?.let { id ->
+        measureState.savedSpots.find { it.id == id }
+    }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var renameInput by remember(activeSpotRecord?.id, activeSpotRecord?.spotName) {
+        mutableStateOf(activeSpotRecord?.spotName ?: "")
+    }
+    val scoredResult = inspectedPlace?.measurement ?: completedScore
+    val adviceResult = scoredResult?.takeIf {
+        it.pingSuccessful == true && it.rawPingMs >= 0 && it.rawRssi in -126..-1 &&
+            it.rawLinkSpeedMbps > 0
+    }
+    val webAdvice by produceState<Pair<String, String>?>(null, adviceResult?.measurement?.id) {
+        value = null
+        val result = adviceResult ?: return@produceState
+        val id = result.measurement?.id ?: return@produceState
+        val advice = webService.loadAdvice(result.category, result.finalScore)
+        if (advice != null) value = id to advice
+    }
     val readiness = radarState.readiness(isMeasuring)
     val blockReason = readiness.reason?.message
     val lastMeasureTimeText = content.measuredAtMillis?.let {
@@ -126,6 +161,7 @@ fun NetworkMeasureScreen(
         AppTopHeader(
             overline = if (inspectedPlace != null) "THÔNG TIN ĐỊA ĐIỂM" else "KIỂM TRA KẾT NỐI",
             title = if (inspectedPlace != null) "Chi tiết Wi-Fi địa điểm" else "Đo chất lượng mạng",
+            hasUnreadNotification = hasUnreadNotification,
             onNotificationClick = onNotificationClick
         )
 
@@ -134,6 +170,12 @@ fun NetworkMeasureScreen(
         // Cảnh báo quyền vị trí nếu thiếu
         MeasurementReadinessNotice(readiness, onOpenAppSettings, onOpenLocationSettings, onOpenWifiSettings)
         RadarObservationNotice(radarState, liveRadarViewModel::refreshHardwareStatus)
+        val signal = radarState.radarData
+        if (inspectedPlace == null && radarState.observation == RadarObservation.LIVE &&
+            signal.isConnected && signal.isSampleAvailable && signal.rssi in -126..-1
+        ) {
+            Text("RSSI Wi-Fi (mẫu gần nhất): ${signal.rssi} dBm", color = TextPrimary, fontSize = 14.sp)
+        }
         Text("Nhu cầu cho lượt đo mới: ${radarState.selectedNeed.label}", color = TextSecondary, fontSize = 13.sp)
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -328,6 +370,39 @@ fun NetworkMeasureScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        if (completedScore != null && activeSpotRecord != null) {
+            OutlinedButton(
+                onClick = {
+                    renameInput = activeSpotRecord.spotName
+                    showRenameDialog = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = null,
+                    tint = PrimaryGreen,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Đặt tên vị trí: ${activeSpotRecord.spotName}",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryGreen
+                )
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+        }
+
+        webAdvice?.takeIf { it.first == adviceResult?.measurement?.id }?.second?.let { tip ->
+            Text("Gợi ý từ Wi-Fi Optimizer", fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(tip, color = TextSecondary, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+        }
+
         // Chỉ hiển thị thông số thực sự được thu thập.
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -425,6 +500,44 @@ fun NetworkMeasureScreen(
                 value = lastMeasureTimeText
             )
         }
+    }
+
+    if (showRenameDialog && completedScore != null) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            containerColor = SurfaceWhite,
+            title = { Text("Đặt tên vị trí vừa đo", fontWeight = FontWeight.Bold, color = TextPrimary) },
+            text = {
+                Column {
+                    Text(
+                        "Đặt tên dễ nhớ (VD: Bàn học, Giường ngủ, Gần cửa sổ) để so sánh trong mục Đã lưu.",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = renameInput,
+                        onValueChange = { renameInput = it },
+                        singleLine = true,
+                        label = { Text("Tên vị trí") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    measureViewModel.saveSpotToHistory(renameInput, completedScore)
+                    showRenameDialog = false
+                }) {
+                    Text("Lưu tên", fontWeight = FontWeight.Bold, color = PrimaryGreen)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) {
+                    Text("Hủy", color = TextSecondary)
+                }
+            }
+        )
     }
 }
 

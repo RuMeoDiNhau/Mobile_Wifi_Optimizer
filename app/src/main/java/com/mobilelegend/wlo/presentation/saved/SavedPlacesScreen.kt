@@ -55,6 +55,7 @@ import com.mobilelegend.wlo.presentation.components.linkSpeedText
 import com.mobilelegend.wlo.presentation.components.pingText
 import com.mobilelegend.wlo.presentation.measure_and_result.SavedSpotItem
 import com.mobilelegend.wlo.data.sensor.UserGeoCoordinate
+import com.mobilelegend.wlo.domain.model.LocationScore
 import com.mobilelegend.wlo.presentation.measure_and_result.SessionHistoryBottomSheetContent
 import com.mobilelegend.wlo.presentation.theme.AppBackground
 import com.mobilelegend.wlo.presentation.theme.CardBorder
@@ -76,8 +77,10 @@ fun SavedPlacesScreen(
     onRemoveSessionSpot: (String) -> Unit,
     onOpenMap: () -> Unit,
     onPlaceClick: (WifiPlaceItem) -> Unit,
-    onNotificationClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRenameSessionSpot: (String, LocationScore) -> Unit = { _, _ -> },
+    hasUnreadNotification: Boolean = false,
+    onNotificationClick: () -> Unit = {}
 ) {
     val content = remember(sessionSpots, userLocation) {
         savedPlacesContent(sessionSpots, userLocation)
@@ -99,6 +102,7 @@ fun SavedPlacesScreen(
         AppTopHeader(
             overline = "BỘ SƯU TẬP CỦA BẠN",
             title = "Địa điểm đã lưu",
+            hasUnreadNotification = hasUnreadNotification,
             onNotificationClick = onNotificationClick
         )
 
@@ -268,7 +272,8 @@ fun SavedPlacesScreen(
                 spots = sessionSpots,
                 onRemoveSpot = onRemoveSessionSpot,
                 onClose = { showHistorySheet = false },
-                modifier = Modifier.navigationBarsPadding()
+                modifier = Modifier.navigationBarsPadding(),
+                onRenameSpot = { spot, newName -> onRenameSessionSpot(newName, spot.score) }
             )
         }
     }

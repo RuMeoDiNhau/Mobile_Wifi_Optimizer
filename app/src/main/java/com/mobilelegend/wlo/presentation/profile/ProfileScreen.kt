@@ -61,18 +61,37 @@ import com.mobilelegend.wlo.presentation.theme.TextMuted
 import com.mobilelegend.wlo.presentation.theme.TextPrimary
 import com.mobilelegend.wlo.presentation.theme.TextSecondary
 
+private data class SessionLevel(
+    val number: String,
+    val title: String,
+    val hint: String,
+    val progress: Float
+)
+
 @Composable
 fun ProfileScreen(
     selectedNeed: WifiNeedOption,
     totalMeasurements: Int,
+    savedCount: Int,
+    bestScore: Int?,
+    analyticsAvailable: Boolean,
+    analyticsEnabled: Boolean,
+    onAnalyticsChanged: (Boolean) -> Unit,
     onCycleNeed: () -> Unit,
     onOpenAppSettings: () -> Unit,
-    onNotificationClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hasUnreadNotification: Boolean = false,
+    onNotificationClick: () -> Unit = {}
 ) {
-    var notificationsEnabled by remember { mutableStateOf(true) }
     var showAccountDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
+
+    val level = when {
+        totalMeasurements >= 6 -> SessionLevel("04", "Chuyên gia tối ưu Wi-Fi", "Bạn đã đo $totalMeasurements vị trí trong phiên này", 1f)
+        totalMeasurements >= 3 -> SessionLevel("03", "Nhà khám phá Wi-Fi", "Thêm ${6 - totalMeasurements} lượt đo để đạt cấp 04", (totalMeasurements - 3) / 3f)
+        totalMeasurements >= 1 -> SessionLevel("02", "Người đo thực địa", "Thêm ${3 - totalMeasurements} lượt đo để đạt cấp 03", totalMeasurements / 3f)
+        else -> SessionLevel("01", "Người mới bắt đầu", "Đo 1 vị trí Wi-Fi để bắt đầu so sánh", 0.08f)
+    }
 
     Column(
         modifier = modifier
@@ -84,14 +103,15 @@ fun ProfileScreen(
     ) {
         // 1. Header
         AppTopHeader(
-            overline = "TÀI KHOẢN",
+            overline = "PHIÊN CỤC BỘ",
             title = "Cá nhân",
+            hasUnreadNotification = hasUnreadNotification,
             onNotificationClick = onNotificationClick
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 2. Thẻ Thông tin User (có phản hồi khi bấm, loại bỏ nút chết)
+        // 2. Thẻ Thông tin phiên (không yêu cầu đăng nhập)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -116,8 +136,8 @@ fun ProfileScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "MA",
-                    fontSize = 18.sp,
+                    text = "WLO",
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color.White
                 )
@@ -127,14 +147,14 @@ fun ProfileScreen(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Minh Anh",
+                    text = "Phiên đo cục bộ",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = TextPrimary
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "minhanh@email.com",
+                    text = "Không cần tài khoản · Lưu trong phiên",
                     fontSize = 12.sp,
                     color = TextMuted
                 )
@@ -150,7 +170,7 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 3. Thẻ Cấp độ đóng góp (Nhà khám phá Wi-Fi)
+        // 3. Thẻ tiến độ đo trong phiên (tính động theo số lượt đo thật)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -177,7 +197,7 @@ fun ProfileScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "CẤP ĐỘ ĐÓNG GÓP",
+                        text = "TIẾN ĐỘ PHIÊN ĐO",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
@@ -185,14 +205,14 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Nhà khám phá Wi-Fi",
+                        text = level.title,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Thêm 3 lượt đo để lên cấp tiếp theo",
+                        text = level.hint,
                         fontSize = 12.sp,
                         color = Color.White.copy(alpha = 0.85f)
                     )
@@ -217,7 +237,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.height(1.dp))
                         Text(
-                            text = "04",
+                            text = level.number,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -238,7 +258,7 @@ fun ProfileScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.72f)
+                        .fillMaxWidth(level.progress.coerceIn(0.05f, 1f))
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(50))
                         .background(AccentEmerald)
@@ -248,7 +268,7 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 4. Thẻ Thống kê 3 Cột (12 Lượt đo | 8 Địa điểm | 2.4k Hữu ích)
+        // 4. Thẻ Thống kê 3 Cột thực tế từ phiên đo hiện tại
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -271,14 +291,14 @@ fun ProfileScreen(
             )
             VerticalStatDivider()
             ProfileStatColumn(
-                value = "8",
-                label = "Địa điểm",
+                value = "$savedCount",
+                label = "Đã lưu",
                 modifier = Modifier.weight(1f)
             )
             VerticalStatDivider()
             ProfileStatColumn(
-                value = "2.4k",
-                label = "Hữu ích",
+                value = bestScore?.let { "$it" } ?: "—",
+                label = "Điểm cao nhất",
                 modifier = Modifier.weight(1f)
             )
         }
@@ -298,16 +318,20 @@ fun ProfileScreen(
         ProfileSettingRow(
             icon = Icons.Outlined.LocationOn,
             title = "Quyền vị trí",
-            subtitle = "Luôn cho phép",
+            subtitle = "Xem và đổi trong cài đặt Android",
             onClick = onOpenAppSettings
         )
         SettingRowDivider()
 
         ProfileSettingRow(
             icon = Icons.Outlined.Notifications,
-            title = "Thông báo",
-            subtitle = if (notificationsEnabled) "Đang bật" else "Đang tắt",
-            onClick = { notificationsEnabled = !notificationsEnabled }
+            title = "Chia sẻ thống kê phép đo",
+            subtitle = when {
+                !analyticsAvailable -> "Chưa cấu hình máy chủ ở bản build này"
+                analyticsEnabled -> "Đang bật · Chạm để tắt"
+                else -> "Đang tắt · Chạm để bật"
+            },
+            onClick = { if (analyticsAvailable) onAnalyticsChanged(!analyticsEnabled) }
         )
         SettingRowDivider()
 
@@ -321,8 +345,8 @@ fun ProfileScreen(
 
         ProfileSettingRow(
             icon = Icons.Outlined.PersonOutline,
-            title = "Quyền riêng tư",
-            subtitle = "Dữ liệu đo lưu cục bộ trên máy",
+            title = "Quyền riêng tư & Dữ liệu",
+            subtitle = "Lịch sử đo chỉ lưu trong phiên trên máy",
             onClick = { showPrivacyDialog = true }
         )
         SettingRowDivider()
@@ -333,11 +357,11 @@ fun ProfileScreen(
             onDismissRequest = { showAccountDialog = false },
             containerColor = SurfaceWhite,
             title = {
-                Text(text = "Thông tin tài khoản", fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(text = "Thông tin phiên cục bộ", fontWeight = FontWeight.Bold, color = TextPrimary)
             },
             text = {
                 Text(
-                    text = "Tên hiển thị: Minh Anh\nEmail: minhanh@email.com\nCấp độ: Nhà khám phá Wi-Fi (Cấp 04)\nTổng lượt đo trong phiên: $totalMeasurements lượt.",
+                    text = "Ứng dụng hoạt động không cần tài khoản.\nCấp độ hiện tại: ${level.title} (Cấp ${level.number})\nTổng lượt đo trong phiên: $totalMeasurements lượt\nSố vị trí đang lưu: $savedCount vị trí.",
                     fontSize = 14.sp,
                     color = TextSecondary,
                     lineHeight = 21.sp
@@ -360,7 +384,7 @@ fun ProfileScreen(
             },
             text = {
                 Text(
-                    text = "Ứng dụng chỉ sử dụng quyền Vị trí (GPS) để đọc cường độ sóng Wi-Fi (RSSI), tên mạng (SSID) và hiển thị bản đồ xung quanh bạn. Toàn bộ lịch sử đo được xử lý cục bộ trên thiết bị.",
+                    text = "Ứng dụng dùng quyền Vị trí để đọc thông tin Wi-Fi và hiển thị bản đồ. Lịch sử đo chỉ có trong phiên trên máy. Dịch vụ gợi ý nhận nhu cầu và điểm khi bạn xem kết quả. Nếu bạn bật chia sẻ thống kê, dịch vụ nhận loại sự kiện đo và nhu cầu. Wi-Fi Optimizer không gửi SSID, BSSID, tọa độ hoặc lịch sử đo tới hai API này.",
                     fontSize = 14.sp,
                     color = TextSecondary,
                     lineHeight = 21.sp

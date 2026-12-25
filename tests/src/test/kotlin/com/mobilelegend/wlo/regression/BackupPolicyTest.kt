@@ -10,8 +10,7 @@ import org.w3c.dom.Element
 class BackupPolicyTest {
     private val androidNamespace = "http://schemas.android.com/apk/res/android"
     private val storageDomains = setOf(
-        "root", "file", "database", "sharedpref", "external",
-        "device_root", "device_file", "device_database", "device_sharedpref"
+        "root", "file", "database", "sharedpref", "external"
     )
 
     private fun xml(relativePath: String): Element {

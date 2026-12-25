@@ -1,0 +1,113 @@
+﻿\section{Kiến trúc hệ thống và hiện thực}
+
+\subsection{Kiến trúc ứng dụng và dịch vụ hỗ trợ}
+Ứng dụng Android được tổ chức theo \textbf{Clean Architecture kết hợp MVVM} với 4 lớp tách biệt rõ trách nhiệm: \texttt{presentation} (Jetpack Compose, Navigation, ViewModel), \texttt{domain} (mô hình nghiệp vụ, UseCase), \texttt{data} (Repository, cảm biến Wi-Fi/GPS, Geocoder, HTTP client) và \texttt{core} (đo TCP socket, bảo vệ phiên mạng, kiểm tra quyền). Bên cạnh phần mềm di động, nhóm xây dựng dịch vụ Web bằng Node.js 24 chạy sau HTTPS để cung cấp gợi ý hành động và thu thập bộ đếm sự kiện ẩn danh cho Prometheus (Hình~\ref{fig:architecture}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=5.5mm and 14mm,
+  box/.style={draw=diagBorder,fill=diagFill,rounded corners=2pt,align=center,minimum height=9.5mm,font=\footnotesize,text width=62mm,inner sep=4pt},
+  wbox/.style={draw=diagWebBorder,fill=diagWebFill,rounded corners=2pt,align=center,minimum height=9.5mm,font=\footnotesize,text width=56mm,inner sep=4pt},
+  edge/.style={-{Stealth[length=2.2mm]},draw=diagBorder,semithick},
+  wedge/.style={-{Stealth[length=2.2mm]},draw=diagWebBorder,semithick}]
+  \node[box] (ui) {\textbf{Presentation Layer}\\Jetpack Compose UI \& 5-Tab Navigation};
+  \node[box,below=of ui] (vm) {\textbf{State Management}\\LiveRadarViewModel \& MeasureViewModel (StateFlow)};
+  \node[box,below=of vm] (domain) {\textbf{Domain Layer}\\PerformBenchmark / CalculateScore / StreamLiveWifi};
+  \node[box,below=of domain] (data) {\textbf{Data \& Core Layer}\\WifiScanner, AndroidWifiBenchmarkSession, PingTester, DeviceLocationProvider};
+  \node[box,below=of data] (android) {\textbf{Android OS \& Hardware}\\ConnectivityManager, WifiManager, Fused Location, TCP Socket};
+
+  \node[wbox,right=of vm] (client) {\textbf{WloWebService (Android)}\\HttpURLConnection (HTTPS, opt-in)};
+  \node[wbox,below=of client] (web) {\textbf{Node.js 24 Backend API}\\\texttt{/health}, \texttt{/v1/advice}, \texttt{/v1/events}};
+  \node[wbox,below=of web] (store) {\textbf{Persistent Volume \& Metrics}\\\texttt{events.json} (30 ngày UTC) \& \texttt{/metrics}};
+  \node[wbox,below=of store] (prom) {\textbf{Prometheus Monitoring}\\Scrape định kỳ bằng Bearer Token};
+
+  \draw[edge] (ui) -- (vm);
+  \draw[edge] (vm) -- (domain);
+  \draw[edge] (domain) -- (data);
+  \draw[edge] (data) -- (android);
+
+  \draw[wedge] (ui.east) -| (client.north);
+  \draw[wedge] (vm.east) -- (client.west);
+  \draw[wedge] (client) -- (web);
+  \draw[wedge] (web) -- (store);
+  \draw[wedge] (store) -- (prom);
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể ứng dụng Android WLO và dịch vụ Backend/Monitoring}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Luồng dữ liệu, quản lý trạng thái và lưu trữ}
+Toàn bộ luồng dữ liệu tuân thủ nguyên tắc đơn hướng (Unidirectional Data Flow):
+\begin{enumerate}
+  \item \textbf{Kiểm tra điều kiện sẵn sàng (\texttt{BenchmarkReadiness}):} Trước khi kích hoạt nút đo ở Trang chủ, Bản đồ hay tab Đo, hệ thống đánh giá tập trung quyền vị trí chính xác, trạng thái GPS, kết nối Wi-Fi và tính hợp lệ của mẫu RSSI/LinkSpeed/SSID/BSSID.
+  \item \textbf{Thực thi phiên đo an toàn:} \texttt{PerformBenchmarkUseCase} mở một \texttt{AndroidWifiBenchmarkSession} có thời hạn chung 10 giây (\texttt{withTimeoutOrNull}). Mọi socket TCP tới \texttt{1.1.1.1:53} đều tạo qua \texttt{network.\allowbreak socketFactory} gắn cứng với mạng Wi-Fi đang chọn để không bao giờ âm thầm chuyển sang dữ liệu di động 4G/5G. \texttt{BenchmarkNetworkGuard} kiểm tra liên tục: nếu Wi-Fi ngắt hoặc đổi AP/SSID/BSSID, phiên bị vô hiệu hóa ngay lập tức và đóng toàn bộ socket đang mở.
+  \item \textbf{Sở hữu trạng thái và vòng đời:} \texttt{LiveRadarViewModel} và \texttt{MeasureViewModel} do \texttt{MainActivity} giữ qua \texttt{ViewModelStore}, dùng chung xuyên suốt 5 tab thông qua \texttt{StateFlow}. Khi người dùng chuyển tab rời khỏi màn hình Đo, bấm Back hoặc đưa ứng dụng xuống nền (\texttt{onStop}), phép đo đang chạy tự động hủy và thu hồi tài nguyên; kết quả đã hủy không bao giờ được ghi vào lịch sử.
+  \item \textbf{Lưu trữ và chính sách sao lưu:} Lịch sử đo và danh sách yêu thích tồn tại trong bộ nhớ phiên làm việc hiện tại; chỉ duy nhất lựa chọn bật/tắt thống kê ẩn danh được lưu cục bộ trong \texttt{SharedPreferences} (\texttt{wlo\_analytics}). Tệp \texttt{AndroidManifest.xml} đặt \texttt{android:allowBackup="false"} kết hợp quy tắc loại trừ toàn bộ 5 domain hợp lệ (\texttt{root}, \texttt{file}, \texttt{database}, \texttt{sharedpref}, \texttt{external}) trong \texttt{backup\_rules.xml} và \texttt{data\_extraction\_rules.xml}.
+\end{enumerate}
+
+\subsection{Thuật toán chuẩn hóa và chấm điểm (Scoring Engine)}
+\texttt{CalculateScoreUseCase} quy đổi 3 thông số phần cứng về thang 0--100 (có chặn biên $[0, 100]$):
+\begin{align*}
+  S_{\text{RSSI}} &= \operatorname{clamp}_{0}^{100}\!\left(\operatorname{round}\!\left(\frac{\text{RSSI} - (-90)}{-50 - (-90)} \times 100\right)\right), \\
+  S_{\text{TCP}} &= \operatorname{clamp}_{0}^{100}\!\left(\operatorname{round}\!\left(\frac{200 - \text{Latency}_{\text{ms}}}{200 - 20} \times 100\right)\right), \\
+  S_{\text{Speed}} &= \operatorname{clamp}_{0}^{100}\!\left(\operatorname{round}\!\left(\frac{\text{LinkSpeed}_{\text{Mbps}} - 10}{300 - 10} \times 100\right)\right).
+\end{align*}
+
+Điểm tổng hợp cuối cùng nhân bộ trọng số theo nhu cầu (Bảng~\ref{tab:weights}) và áp dụng hệ số điều chỉnh theo tỷ lệ lượt mở kết nối TCP thất bại $p_{\text{fail}} \in [0, 100]$:
+\[
+  \text{Score}_{\text{final}} = \operatorname{clamp}_{0}^{100}\!\left(\operatorname{round}\!\left(\left(w_r S_{\text{RSSI}} + w_t S_{\text{TCP}} + w_s S_{\text{Speed}}\right)\cdot \frac{100 - p_{\text{fail}}}{100}\right)\right).
+\]
+Nếu toàn bộ 3 lượt TCP đều thất bại ($p_{\text{fail}} = 100\%$), điểm bằng $0$ và giao diện báo ``Không phản hồi'' thay vì hiển thị điểm cao giả tạo chỉ dựa trên RSSI mạnh gần router.
+
+\begin{table}[H]
+\centering
+\caption{Phân bổ trọng số Scoring Engine theo 3 nhóm nhu cầu sử dụng}
+\label{tab:weights}
+\begin{tabularx}{\linewidth}{|Y|C{22mm}|C{24mm}|C{24mm}|C{18mm}|}
+\hline
+\rowcolor{tableHeadBg}
+\textbf{Nhóm nhu cầu (\texttt{UseCaseCategory})} & \textbf{RSSI ($w_r$)} & \textbf{Độ trễ TCP ($w_t$)} & \textbf{LinkSpeed ($w_s$)} & \textbf{Tổng} \\
+\hline
+Chơi game (\texttt{GAMING}) & 30\% & 60\% & 10\% & 100\% \\
+\hline
+Học tập \& Tải tệp (\texttt{STUDY\_DOWNLOAD}) & 40\% & 10\% & 50\% & 100\% \\
+\hline
+Họp \& Học online (\texttt{VIDEO\_CALL}) & 40\% & 40\% & 20\% & 100\% \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Dịch vụ Backend, đặc tả API và giám sát Prometheus}
+Backend tại thư mục \texttt{backend/server.mjs} được viết bằng \textbf{Node.js 24 chuẩn thư viện tích hợp} (zero third-party runtime dependencies), đóng gói bằng \texttt{backend/Dockerfile} chạy dưới quyền user không đặc quyền (\texttt{node}), lưu bộ đếm theo ngày vào tệp JSON qua cơ chế ghi nguyên tử (\texttt{.tmp} $\rightarrow$ \texttt{renameSync}) và tự dọn dữ liệu quá 30 ngày UTC. Đặc tả OpenAPI 3.0.3 đã đồng bộ tại tệp \texttt{swagger.yaml} (Bảng~\ref{tab:api}).
+
+\begin{table}[H]
+\centering
+\caption{Danh sách các endpoint thực tế của dịch vụ Backend WLO}
+\label{tab:api}
+\begin{tabularx}{\linewidth}{|C{15mm}|L{32mm}|L{25mm}|Y|}
+\hline
+\rowcolor{tableHeadBg}
+\textbf{Method} & \textbf{Đường dẫn} & \textbf{Xác thực} & \textbf{Chức năng và ràng buộc kiểm tra đầu vào} \\
+\hline
+\texttt{GET} & \texttt{/health} & Công khai & Kiểm tra trạng thái sống của dịch vụ, trả \texttt{\{"status":"ok","api":1\}}. \\
+\hline
+\texttt{GET} & \texttt{/v1/advice} & Công khai & Nhận \texttt{category} và \texttt{score} nguyên $0..100$; trả về câu gợi ý tiếng Việt theo dải điểm ($<60$, $60..79$, $\ge 80$). Trả 400 nếu sai tham số. \\
+\hline
+\texttt{POST} & \texttt{/v1/events} & Công khai (rate limit 120/phút) & Nhận đúng 2 trường \texttt{event} (\texttt{started}, \texttt{completed}, \texttt{degraded}, \texttt{failed}, \texttt{cancelled}) và \texttt{category}; tối đa 1024 byte; từ chối (400) mọi trường thừa để bảo đảm không lọt SSID/BSSID/GPS. \\
+\hline
+\texttt{GET} & \texttt{/v1/summary} & Bearer Token & Trả tổng hợp bộ đếm theo từng ngày trong 30 ngày UTC gần nhất để phân tích cửa sổ thử nghiệm nhiều ngày. \\
+\hline
+\texttt{GET} & \texttt{/metrics} & Bearer Token & Xuất gauge \texttt{wlo\_benchmark\_\allowbreak events\_today\{event,category\}} theo chuẩn văn bản Prometheus 0.0.4 để Prometheus scrape định kỳ. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Quyết định kỹ thuật và lưu ý đặc thù di động}
+\begin{itemize}
+  \item \textbf{Jetpack Compose + Kotlin Coroutines:} Phù hợp để phản ứng tức thời theo trạng thái quyền, phần cứng Wi-Fi và tiến trình đo (Idle, Measuring, Completed, Failed, Cancelled) mà không bị rò rỉ callback UI.
+  \item \textbf{Đa phiên bản Android (API 26--34, trọng tâm Android 13 / API 33):} Sử dụng \texttt{NetworkCallback} kèm cờ \texttt{FLAG\_INCLUDE\_\allowbreak LOCATION\_INFO} (Android 12+) và \texttt{GeocodeListener} bất đồng bộ của \texttt{Geocoder} trên Android 13+ (\texttt{ReverseGeocoder.kt}).
+  \item \textbf{Khả năng chịu lỗi mạng (Offline-first Fallback):} Khi thiếu cấu hình \texttt{WLO\_BACKEND\_URL}, mất mạng hoặc API lỗi/quá hạn 2,5 giây, \texttt{WloWebService} trả về \texttt{null} an toàn; ứng dụng vẫn tính điểm, lưu và so sánh cục bộ đầy đủ.
+  \item \textbf{Định vị đa nguồn \& Bản đồ miễn phí:} Kết hợp Google Play Services \texttt{FusedLocationProviderClient} (nhanh trong nhà) và \texttt{LocationManager} (fallback không phụ thuộc GMS), vẽ trên OSMDroid với tile Esri Đường phố/Vệ tinh không cần API Key trả phí.
+  \item \textbf{Quyền riêng tư theo thiết kế:} Công tắc chia sẻ thống kê mặc định \textbf{tắt} (opt-in). Ngay cả khi bật, ứng dụng chỉ gửi cặp \texttt{(event, category)}, tuyệt đối không gửi tên mạng, địa chỉ MAC, tọa độ hay mã thiết bị.
+\end{itemize}

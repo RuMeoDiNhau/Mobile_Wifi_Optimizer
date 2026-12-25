@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WLO — Wi-Fi Location Optimizer | Find Your Best Wi-Fi Spot in 3 Seconds</title>
-  <meta name="description" content="Wi-Fi Location Optimizer (WLO) helps students and remote workers find the strongest, lowest-latency Wi-Fi spot in 3 seconds with real-time scoring tailored to Work, Video Call, Gaming, and Relax." />
+  <title>WLO — Wi-Fi Location Optimizer | Compare Wi-Fi Spots by Your Need</title>
+  <meta name="description" content="Compare two Wi-Fi spots for video calls, study and downloads, or gaming using the Wi-Fi Location Optimizer Android app." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -44,7 +44,7 @@
           <button type="button" class="lang-btn active" data-lang="vi" aria-pressed="true">VI</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <a class="btn btn-primary btn-sm js-figma-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="nav_cta">Xem Prototype</a>
+        <a class="btn btn-primary btn-sm" href="#install" data-i18n="nav_cta">Cài ứng dụng</a>
       </div>
     </div>
   </header>
@@ -56,17 +56,18 @@
         <div class="hero-copy">
           <div class="status-pill">
             <span class="status-dot" aria-hidden="true"></span>
-            <span data-i18n="hero_status">Trạng thái: Assignment 2 — Interactive Prototype &amp; Android MVP</span>
+            <span data-i18n="hero_status">Android · Bản thử nghiệm Assignment 3</span>
           </div>
 
-          <h1 data-i18n="hero_title">Tìm góc Wi-Fi mạnh nhất chỉ trong 3 giây.</h1>
-          <p class="hero-slogan" data-i18n="hero_slogan">Zero Friction · Chấm điểm theo nhu cầu thực tế · Bản đồ GPS thực tế</p>
+          <h1 data-i18n="hero_title">Cùng một Wi-Fi. Ngồi đâu thì ổn?</h1>
+          <p class="hero-slogan" data-i18n="hero_slogan">Đo tại từng chỗ · So sánh theo nhu cầu</p>
           <p class="hero-desc" data-i18n="hero_desc">
-            Wi-Fi Location Optimizer (WLO) giúp sinh viên và người làm việc từ xa tìm ra vị trí kết nối ổn định nhất cho Làm việc, Họp video, Chơi game hay Thư giãn — không cần hiểu chỉ số dBm phức tạp.
+            Wi-Fi Location Optimizer (WLO) giúp sinh viên và người làm việc từ xa so sánh chất lượng Wi-Fi giữa các chỗ ngồi để học online, tải tài liệu hoặc chơi game.
           </p>
 
           <div class="hero-ctas">
-            <a class="btn btn-primary js-figma-link" href="#" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary" href="#install" data-i18n="nav_cta">Cài ứng dụng</a>
+            <a class="btn btn-outline js-figma-link" href="#" target="_blank" rel="noopener noreferrer">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
@@ -94,6 +95,7 @@
         </div>
 
         <div class="hero-visual">
+          <p class="preview-note" data-i18n="hero_image_note">Giao diện minh họa từ Assignment 2</p>
           <div class="phone-frame">
             <div class="phone-notch" aria-hidden="true"></div>
             <img src="assets/anh1.png" alt="WLO Home Screen showing 92/100 Wi-Fi quality score and ranked nearby locations" class="phone-screen" />
@@ -116,7 +118,25 @@
     </section>
 
     <!-- Problem & Target Users -->
-    <section class="section section-alt" id="problem">
+    <section class="section section-alt" id="install">
+      <div class="container install-panel">
+        <div class="section-head">
+          <h2 data-i18n="install_title">Cài và thử Wi-Fi Location Optimizer</h2>
+          <p data-i18n="install_device">Dùng điện thoại Android 8 trở lên. Buổi thử của môn học ưu tiên Android 13.</p>
+        </div>
+        <ol>
+          <li data-i18n="install_step1">Mở GitHub Releases và tải tệp APK trong mục Assets khi bản thử đã được công bố.</li>
+          <li data-i18n="install_step2">Mở tệp APK trên Android. Nếu hệ thống yêu cầu, cho phép trình duyệt hoặc ứng dụng Tệp cài bản tải này.</li>
+          <li data-i18n="install_step3">Kết nối Wi-Fi, cấp quyền vị trí chính xác rồi đo ở hai chỗ trên cùng một mạng.</li>
+        </ol>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer/releases" data-i18n="install_download">Xem bản tải trên GitHub</a>
+          <a class="btn btn-outline" href="https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer/issues/new?template=feedback.md" data-i18n="install_feedback">Gửi lỗi hoặc phản hồi</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problem">
       <div class="container">
         <div class="section-head">
           <span class="overline" data-i18n="prob_overline">VẤN ĐỀ &amp; NGƯỜI DÙNG MỤC TIÊU</span>
@@ -179,7 +199,7 @@
             </span>
             <div>
               <h3 data-i18n="aud3_title">Game thủ di động</h3>
-              <p data-i18n="aud3_desc">Ưu tiên độ trễ TCP thấp và kết nối không rớt gói để tránh giật lag khi leo rank.</p>
+              <p data-i18n="aud3_desc">Xem độ trễ TCP và mức phản hồi để tham khảo trước khi vào trận.</p>
             </div>
           </article>
         </div>
@@ -202,7 +222,7 @@
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
               </svg>
             </span>
-            <h3 data-i18n="f1_title">Đo kiểm định 1 chạm trong 3 giây</h3>
+            <h3 data-i18n="f1_title">Đo Wi-Fi đang kết nối</h3>
             <p data-i18n="f1_desc">Đọc đồng thời cường độ sóng (RSSI), tốc độ liên kết Wi-Fi và độ trễ TCP socket trên luồng nền, trả kết quả tức thì.</p>
           </article>
 
@@ -213,8 +233,8 @@
                 <path d="M12 6v6l4 2" />
               </svg>
             </span>
-            <h3 data-i18n="f2_title">Chấm điểm theo 4 nhu cầu sử dụng</h3>
-            <p data-i18n="f2_desc">Bộ trọng số riêng biệt cho Làm việc, Họp video, Chơi game và Thư giãn — kèm nhận xét và lời khuyên hành động rõ ràng.</p>
+            <h3 data-i18n="f2_title">Ba bộ trọng số tính điểm</h3>
+            <p data-i18n="f2_desc">Học tập và tải tệp, Họp video và Chơi game có bộ trọng số riêng. Lựa chọn Thư giãn dùng cùng nhóm Học tập và tải tệp.</p>
           </article>
 
           <article class="feature-card">
@@ -248,14 +268,14 @@
         <div class="section-head">
           <span class="overline" data-i18n="scr_overline">XEM TRƯỚC GIAO DIỆN ỨNG DỤNG</span>
           <h2 data-i18n="scr_title">Trải nghiệm 5 màn hình cốt lõi trên nền thiết kế Light Emerald</h2>
-          <p data-i18n="scr_desc">Chọn từng tab bên dưới để xem chi tiết luồng tương tác và các quyết định thiết kế di động đạt chuẩn WCAG AA &amp; vùng chạm 48dp.</p>
+          <p data-i18n="scr_desc">Ảnh tham chiếu thiết kế BTL2. Các điểm và chỉ số trong ảnh là ví dụ minh họa.</p>
         </div>
 
         <div class="showcase-wrapper">
           <div class="showcase-tabs" role="tablist" aria-label="Application screens">
             <button type="button" class="screen-tab active" role="tab" aria-selected="true" data-screen="0">
               <strong data-i18n="tab1_title">01. Trang chủ</strong>
-              <span data-i18n="tab1_sub">Tìm điểm Wi-Fi, chọn 4 nhu cầu &amp; đo nhanh 1 chạm</span>
+              <span data-i18n="tab1_sub">Tìm điểm Wi-Fi, chọn nhu cầu và đo Wi-Fi</span>
             </button>
             <button type="button" class="screen-tab" role="tab" aria-selected="false" data-screen="1">
               <strong data-i18n="tab2_title">02. Bản đồ Wi-Fi</strong>
@@ -282,7 +302,7 @@
             </div>
             <div class="stage-caption">
               <h3 id="showcase-title">Trang chủ — Khám phá &amp; Đo 1 chạm</h3>
-              <p id="showcase-desc">Hiển thị tổng quan điểm chất lượng khu vực, chọn nhanh 4 nhu cầu sử dụng và nút nổi "Đo Wi-Fi tại đây" luôn sẵn sàng trong tầm ngón cái.</p>
+              <p id="showcase-desc">Hiển thị tổng quan điểm chất lượng khu vực, chọn nhanh nhu cầu sử dụng và nút nổi "Đo Wi-Fi tại đây" luôn sẵn sàng trong tầm ngón cái.</p>
             </div>
           </div>
         </div>
@@ -304,13 +324,13 @@
             <h3 data-i18n="rm1_title">Nghiên cứu &amp; Xác định MVP</h3>
             <p data-i18n="rm1_desc">Khảo sát 30+ sinh viên, xác định bài toán Zero Friction, thiết lập GitHub Wiki và kiến trúc Android Clean Architecture.</p>
           </article>
-          <article class="roadmap-card active">
-            <span class="roadmap-badge" data-i18n="rm2_badge">Hiện tại · Assignment 2</span>
+          <article class="roadmap-card done"> <!-- A2 -->
+            <span class="roadmap-badge" data-i18n="rm2_badge">Hoàn thành · Assignment 2</span>
             <h3 data-i18n="rm2_title">Thiết kế, Prototype &amp; Kiểm chứng</h3>
             <p data-i18n="rm2_desc">Hoàn thiện Design System Light Emerald trên Figma, Interactive Prototype, Usability Testing (3+ người dùng), Behance Case Study và Landing Page.</p>
           </article>
-          <article class="roadmap-card upcoming">
-            <span class="roadmap-badge" data-i18n="rm3_badge">Sắp tới · Assignment 3</span>
+          <article class="roadmap-card active">
+            <span class="roadmap-badge" data-i18n="rm3_badge">Đang phát hành · Assignment 3</span>
             <h3 data-i18n="rm3_title">Hoàn thiện &amp; Phát hành APK</h3>
             <p data-i18n="rm3_desc">Tối ưu hiệu năng cảm biến thực tế trên đa thiết bị Android, phát hành bản Release APK công khai và thu thập phản hồi người dùng cuối.</p>
           </article>
