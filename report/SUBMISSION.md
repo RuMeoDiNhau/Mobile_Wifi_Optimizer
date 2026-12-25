@@ -3,11 +3,11 @@
 ## Tệp đã chuẩn bị
 
 - `main.tex` và `content/` là mã nguồn bản báo cáo. Kết quả khảo sát nằm ở `content/05-evaluation.tex`. Kết quả build ngắn nằm ở `content/test-status.tex`.
-- `WiFi_Location_Optimizer_report.pdf` dùng tên dự án làm tên tệp tạm. Đổi phần đứng trước `_report.pdf` thành đúng tên nhóm trên LMS.
+- `L01_MôBiLe_Legend_report.pdf` là bản báo cáo PDF nộp BK-LMS của nhóm `L01_MôBiLe_Legend`.
 - `poster-A0.pdf` là poster 841 × 1189 mm. Mã nguồn có thể sửa tại `poster.py`.
 - `evidence/` có kịch bản kiểm thử, bài thử và mẫu kết quả ẩn danh.
 
-Biên dịch từ `report/` bằng `xelatex -interaction=nonstopmode -halt-on-error -jobname=WiFi_Location_Optimizer_report main.tex` hai lần. Dùng `python -m pip install reportlab` rồi `python poster.py --url <URL-landing-page>` để đổi QR và xuất lại poster.
+Biên dịch từ `report/` bằng `xelatex -interaction=nonstopmode -halt-on-error -jobname=L01_MôBiLe_Legend_report main.tex` hai lần. Dùng `python -m pip install reportlab` rồi `python poster.py --url https://rumeodinhau.github.io/Mobile_Wifi_Optimizer/landing-page/` để đổi QR và xuất lại poster.
 
 ## Chốt link và ký APK
 

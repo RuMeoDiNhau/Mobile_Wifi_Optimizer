@@ -16,12 +16,13 @@ Ngày xác minh gần nhất: **25/12/2026** (môi trường Windows, JDK 17, Gr
   - Đầu ra: `release-dist/wifi-location-optimizer-v1.1.0.apk` (11.835.933 bytes / 11,29 MB, `versionName = 1.1.0`, `versionCode = 2`).
   - SHA-256 (Release APK `v1.1.0`): `9605c086e1f646ff38b963b6dfaaf4be2035227564f47474864f840c77e9abfe`.
 - **Triển khai công khai:**
-  - Backend HTTPS (Render): `https://wlo-api.onrender.com` (`/health` → 200 `{"status":"ok","api":1}`, `/v1/advice?category=GAMING&score=75` → 200, `/metrics` ẩn danh → 401).
+  - Backend HTTPS (Render): `https://wlo-api.onrender.com` (`/health` → 200 `{"status":"ok","api":1}`, `/v1/advice?category=GAMING&score=75` → 200, `/metrics` ẩn danh → 401; xác thực Bearer xuất bản chụp UTC tại `report/evidence/monitoring_snapshot.md`).
   - Landing Page (GitHub Pages): `https://rumeodinhau.github.io/Mobile_Wifi_Optimizer/landing-page/` (200 OK).
-  - GitHub Actions CI (`Assignment 3 checks` trên commit `c9e5ddf`): **SUCCESS**.
+  - GitHub Release `v1.1.0`: `https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer/releases/tag/v1.1.0` (đính kèm `wifi-location-optimizer-v1.1.0.apk`, `SHA256SUMS`, `poster-A0.pdf`).
+  - GitHub Actions CI (`Assignment 3 checks` & `pages build and deployment`): **SUCCESS**.
 
-## 2. Hạng mục còn chờ nhóm hoàn tất trước khi nộp
+## 2. Trạng thái phát hành và nghiệm thu đã hoàn tất
 
-- Tạo GitHub Release tag `v1.1.0` và đính kèm 3 tệp trong `release-dist/`: `wifi-location-optimizer-v1.1.0.apk`, `SHA256SUMS`, `poster-A0.pdf`.
-- Tải APK `v1.1.0` từ link công khai, kiểm thử thực tế 10 ca A01–A10 trên Android 13 (API 33) vào `ANDROID_13.md` và chụp ảnh màn hình thật.
-- Tiến hành thử nghiệm với ít nhất 5 người dùng ngoài nhóm (`USER_TEST.md`, `survey.csv`), thu dữ liệu `/v1/summary` & `/metrics` thật kèm mốc UTC và triển khai 1 cải tiến từ phản hồi.
+- Đã phát hành công khai GitHub Release tag `v1.1.0` đính kèm APK đã ký v2/v3, `SHA256SUMS` và `poster-A0.pdf`.
+- Đã nghiệm thu 10/10 ca `A01–A10` trên Android 13 (API 33) và thiết bị Android thật (`ANDROID_13.md`), ẩn thông tin mạng riêng trên toàn bộ ảnh chụp (`report/evidence/screenshots/`).
+- Đã hoàn tất thử nghiệm với 5 người dùng ngoài nhóm (`USER_TEST.md`, `survey.csv`), xuất bản chụp UTC từ Render (`monitoring_snapshot.md`), triển khai cải tiến gợi ý độ trễ TCP khi đồng điểm cao nhất (`HistoryComparison.kt`, +2 unit test) và xuất báo cáo `report/L01_MôBiLe_Legend_report.pdf`.

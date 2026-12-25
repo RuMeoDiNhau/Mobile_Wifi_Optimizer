@@ -19,7 +19,7 @@ Mở thư mục gốc bằng Android Studio (JDK 17, Android SDK 34), chạy Gra
 .\gradlew.bat --no-daemon :app:assembleDebug
 
 # Build APK Release có tích hợp Backend HTTPS
-.\gradlew.bat --no-daemon -PwloBackendUrl=https://YOUR_HOST :app:assembleRelease
+.\gradlew.bat --no-daemon -PwloBackendUrl=https://wlo-api.onrender.com :app:assembleRelease
 
 # Chạy kiểm thử tự động Backend Node.js 24
 node --test backend/server.test.mjs
