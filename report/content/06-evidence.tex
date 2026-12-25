@@ -1,7 +1,7 @@
 \section{Khai báo sử dụng AI và danh mục liên kết minh chứng}
 
 \subsection{AI Usage and Contribution Statement}
-Nhóm tuân thủ thang phân loại 4 mức độ đóng góp AI của Mục 5.1 (\texttt{L0}: làm độc lập không dùng AI; \texttt{L1}: AI hỗ trợ gợi ý/rà soát; \texttt{L2}: AI sinh một phần mã/bản nháp ban đầu kèm đóng góp sửa đổi, tích hợp và xác minh đáng kể của sinh viên; \texttt{L3}: AI tạo phần lớn --- nhóm \textbf{không} nộp hạng mục nào ở mức \texttt{L3}). Các thành viên chịu trách nhiệm trực tiếp kiểm tra, sửa đổi và giải trình toàn bộ sản phẩm cuối cùng; khai báo chi tiết cấp mã nguồn được đồng bộ trong tệp \texttt{AI\_ASSISTANCE.md} ở thư mục gốc repository (Bảng~\ref{tab:ai-disclosure}).
+Nhóm tuân thủ thang phân loại 4 mức độ đóng góp AI của Mục 5.1 (L0: làm độc lập không dùng AI; L1: AI hỗ trợ gợi ý/rà soát; L2: AI sinh một phần mã/bản nháp ban đầu kèm đóng góp sửa đổi, tích hợp và xác minh đáng kể của sinh viên; L3: AI tạo phần lớn - nhóm không nộp hạng mục nào ở mức L3). Các thành viên chịu trách nhiệm trực tiếp kiểm tra, sửa đổi và giải trình toàn bộ sản phẩm cuối cùng; khai báo chi tiết cấp mã nguồn được đồng bộ trong tệp \texttt{AI\_ASSISTANCE.md} ở thư mục gốc repository (Bảng~\ref{tab:ai-disclosure}).
 
 \begin{table}[H]
 \centering
@@ -12,13 +12,13 @@ Nhóm tuân thủ thang phân loại 4 mức độ đóng góp AI của Mục 5.
 \hline
 \textbf{Thành phần} & \textbf{Công cụ \& Mức} & \textbf{Phần AI hỗ trợ} & \textbf{Thành viên phụ trách \& Xác minh} \\
 \hline
-Ứng dụng Android cốt lõi (MVP, Scoring, Map, UI) & ChatGPT, Antigravity -- L1 & Gợi ý cấu trúc Clean Architecture, rà soát lỗi biên và khung test hồi quy. & \textbf{N.H.N. Thiên (2313217), N.H.V. Thống (2313339), N.S.M. Luân (2311987):} thiết kế Figma, hiện thực Android, sửa 68 lỗi Lint, thêm tie-breaker TCP (\texttt{13bde8b}) và xác minh 304/304 unit test. \\
+Ứng dụng Android cốt lõi (MVP, Scoring, Map, UI) & ChatGPT, Antigravity - L1 & Gợi ý cấu trúc Clean Architecture, rà soát lỗi biên và khung test hồi quy. & N.H.N. Thiên (2313217), N.H.V. Thống (2313339), N.S.M. Luân (2311987): thiết kế Figma, hiện thực Android, sửa 68 lỗi Lint, thêm tie-breaker TCP (\texttt{13bde8b}) và xác minh 304/304 unit test. \\
 \hline
-Backend API, Docker, Prometheus \& CI/CD & Codex, Antigravity -- L2 & Sinh khung ban đầu cho Node.js 24, \texttt{WloWebService}, Dockerfile, workflow CI/Release và test HTTP. & \textbf{N.S.M. Luân (2311987), N.H.V. Thống (2313339):} rà soát và bảo mật mã nguồn, triển khai Render HTTPS, cấu hình CI xanh (\texttt{c9e5ddf}), ký APK \texttt{v1.1.0} (\texttt{16a7996}) và xác minh 2/2 Node test + 4/4 \texttt{WloWebServiceTest}. \\
+Backend API, Docker, Prometheus \& CI/CD & Codex, Antigravity - L2 & Sinh khung ban đầu cho Node.js 24, \texttt{WloWebService}, Dockerfile, workflow CI/Release và test HTTP. & N.S.M. Luân (2311987), N.H.V. Thống (2313339): rà soát và bảo mật mã nguồn, triển khai Render HTTPS, cấu hình CI xanh (\texttt{c9e5ddf}), ký APK v1.1.0 (\texttt{16a7996}) và xác minh 2/2 Node test + 4/4 \texttt{WloWebServiceTest}. \\
 \hline
-Landing Page, Poster A0, QA Android 13 \& Báo cáo LaTeX & Codex, Antigravity -- L2 & Hỗ trợ bố cục HTML/CSS, mã vẽ poster A0 (\texttt{poster.py}) và định dạng LaTeX. & \textbf{V.Đ.C. Thượng (2313405), N.H.V. Thống (2313339):} rà soát toàn bộ nội dung kỹ thuật, tự chạy ma trận nghiệm thu \texttt{A01--A10} (\texttt{c91c069}), ẩn danh ảnh chụp thực tế và kiểm tra toàn bộ liên kết công khai. \\
+Landing Page, Poster A0, QA Android 13 \& Báo cáo LaTeX & Codex, Antigravity - L2 & Hỗ trợ bố cục HTML/CSS, mã vẽ poster A0 (\texttt{poster.py}) và định dạng LaTeX. & V.Đ.C. Thượng (2313405), N.H.V. Thống (2313339): rà soát toàn bộ nội dung kỹ thuật, tự chạy ma trận nghiệm thu A01--A10 (\texttt{c91c069}), ẩn danh ảnh chụp thực tế và kiểm tra toàn bộ liên kết công khai. \\
 \hline
-Thử nghiệm người dùng \& Phân tích kết quả & Không sử dụng -- L0 & Không sử dụng AI để sinh dữ liệu thử nghiệm, phản hồi hay số liệu giám sát. & \textbf{N.T.K. Loan (2311883), V.Đ.C. Thượng (2313405):} tổ chức phiên thử \texttt{P01--P10} (\texttt{6214af3}, \texttt{d625d48}), tổng hợp ẩn danh \texttt{survey.csv}, trích xuất bản chụp UTC Render (\texttt{1d42be6}) và diễn giải kết quả thực tế. \\
+Thử nghiệm người dùng \& Phân tích kết quả & Không sử dụng - L0 & Không sử dụng AI để sinh dữ liệu thử nghiệm, phản hồi hay số liệu giám sát. & N.T.K. Loan (2311883), V.Đ.C. Thượng (2313405): tổ chức phiên thử P01--P10 (\texttt{6214af3}, \texttt{d625d48}), tổng hợp ẩn danh \texttt{survey.csv}, trích xuất bản chụp UTC Render (\texttt{1d42be6}) và diễn giải kết quả thực tế. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -38,7 +38,7 @@ Bảng~\ref{tab:submission-links} tổng hợp toàn bộ các đường dẫn v
 \hline
 GitHub Repository (kế thừa từ BTL1) & \href{\repo}{\texttt{github.com/RuMeoDiNhau/Mobile\_Wifi\_Optimizer}} và \href{\wiki}{GitHub Wiki} (nhóm tiếp tục sử dụng nhất quán repository cộng tác công khai đã thiết lập từ Assignment 1--2 thay vì tách sang Organization mới để bảo toàn lịch sử commit, Wiki và GitHub Pages). \\
 \hline
-GitHub Project & \href{\projecturl}{\texttt{github.com/users/thongken/projects/2/views/1}} (bảng Kanban công khai theo dõi tiến độ). \\
+GitHub Project \& Issue Tracker & \href{\projecturl}{\texttt{github.com/users/thongken/projects/2/views/1}} (bảng Kanban công khai) và \href{\repo/issues}{GitHub Issues (\#1-\#5)} ghi nhận các vấn đề tồn đọng và kế hoạch bảo trì. \\
 \hline
 Android APK (API 33) & \href{\apkurl}{\texttt{wifi-location-optimizer-v1.1.0.apk}} (\href{\releaseurl}{Release \texttt{v1.1.0}}); SHA-256: {\scriptsize\texttt{9605c086e1f646ff\allowbreak 38b963b6dfaaf4be\allowbreak 2035227564f47474\allowbreak 864f840c77e9abfe}}. \\
 \hline
@@ -73,6 +73,6 @@ AI Contribution Documentation & Mục 6.1 của báo cáo này và tệp \texttt
 \bibitem{osmdroid} OSMDroid Contributors. \textit{OpenStreetMap-Tools for Android (osmdroid)}. \url{https://github.com/osmdroid/osmdroid}
 \bibitem{prometheus} Prometheus Authors. \textit{Prometheus Exposition Formats and Monitoring Guide}. \url{https://prometheus.io/docs/instrumenting/exposition_formats/}
 \bibitem{nodejs} OpenJS Foundation. \textit{Node.js v24 HTTP Server and Test Runner Documentation}. \url{https://nodejs.org/api/test.html}
-\bibitem{course-lms} Bộ môn Công nghệ Phần mềm, Khoa KH\&KTMT -- ĐH Bách Khoa TP.HCM. \textit{CO3043 Assignment 3: Mobile Application Development, Release, and Evaluation}, BK-LMS, 2026.
+\bibitem{course-lms} Bộ môn Công nghệ Phần mềm, Khoa KH\&KTMT - ĐH Bách Khoa TP.HCM. \textit{CO3043 Assignment 3: Mobile Application Development, Release, and Evaluation}, BK-LMS, 2026.
 \end{thebibliography}
 \endgroup

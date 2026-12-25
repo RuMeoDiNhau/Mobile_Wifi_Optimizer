@@ -4,15 +4,34 @@
 
 \usepackage[top=27mm,bottom=24mm,left=24mm,right=24mm,headheight=36pt,headsep=10mm,footskip=12mm]{geometry}
 \usepackage{fontspec}
-\IfFontExistsTF{Times New Roman}{%
-  \setmainfont{Times New Roman}%
+\IfFileExists{C:/Windows/Fonts/times.ttf}{%
+  \setmainfont{times.ttf}[
+    Path = C:/Windows/Fonts/,
+    BoldFont = timesbd.ttf,
+    ItalicFont = timesi.ttf,
+    BoldItalicFont = timesbi.ttf
+  ]%
 }{%
-  \setmainfont{DejaVu Serif}%
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}%
+  }{%
+    \setmainfont{TeX Gyre Termes}%
+  }%
 }
-\IfFontExistsTF{Consolas}{%
-  \setmonofont[Scale=0.86]{Consolas}%
+\IfFileExists{C:/Windows/Fonts/consola.ttf}{%
+  \setmonofont{consola.ttf}[
+    Path = C:/Windows/Fonts/,
+    BoldFont = consolab.ttf,
+    ItalicFont = consolai.ttf,
+    BoldItalicFont = consolaz.ttf,
+    Scale = 0.86
+  ]%
 }{%
-  \setmonofont[Scale=0.86]{DejaVu Sans Mono}%
+  \IfFontExistsTF{Consolas}{%
+    \setmonofont[Scale=0.86]{Consolas}%
+  }{%
+    \setmonofont[Scale=0.86]{DejaVu Sans Mono}%
+  }%
 }
 
 \usepackage{amsmath,amssymb}
@@ -78,7 +97,7 @@
     \end{tabular}
   \end{tabular}%
 }
-\fancyfoot[L]{{\footnotesize Assignment 3 -- Phát triển Ứng dụng trên Thiết bị Di động (CO3043)}}
+\fancyfoot[L]{{\footnotesize Assignment 3 - Phát triển Ứng dụng trên Thiết bị Di động (CO3043)}}
 \fancyfoot[R]{{\footnotesize Trang \thepage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}

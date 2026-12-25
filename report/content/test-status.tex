@@ -1,4 +1,4 @@
-﻿Kết quả chạy bộ kiểm thử tự động, kiểm tra tĩnh Lint và đóng gói bản phát hành \texttt{v1.1.0} (JDK 17, Gradle 8.9, Android SDK 34, Node.js 24.16.0, tích hợp \texttt{WLO\_BACKEND\_URL=https://wlo-api.onrender.com}) được tổng hợp trong Bảng~\ref{tab:auto-test}:
+﻿Kết quả chạy bộ kiểm thử tự động, kiểm tra tĩnh Lint và đóng gói bản phát hành v1.1.0 (JDK 17, Gradle 8.9, Android SDK 34, Node.js 24.16.0, tích hợp \texttt{WLO\_BACKEND\_URL=https://wlo-api.onrender.com}) được tổng hợp trong Bảng~\ref{tab:auto-test}:
 
 \begin{table}[H]
 \centering
@@ -9,17 +9,17 @@
 \hline
 \textbf{Hạng mục kiểm thử} & \textbf{Công cụ / Lệnh} & \textbf{Kết quả} & \textbf{Chi tiết phạm vi xác minh} \\
 \hline
-Unit Test Android (Debug trên \texttt{main}) & {\footnotesize\texttt{:app:testDebug\allowbreak UnitTest}} & \textbf{304/304 Đạt} & 29 test suites (6 suite cốt lõi + 23 suite hồi quy, gồm \texttt{WloWebServiceTest} và +2 ca tie-breaker độ trễ TCP sau pilot ở \texttt{13bde8b}; bản đóng gói pilot \texttt{v1.1.0} tại \texttt{16a7996} đạt 302/302 \texttt{testReleaseUnitTest}); 0 fail, 0 error, 0 skip. \\
+Unit Test Android (Debug trên \texttt{main}) & {\footnotesize\texttt{:app:testDebug\allowbreak UnitTest}} & 304/304 Đạt & 29 test suites (6 suite cốt lõi + 23 suite hồi quy, gồm \texttt{WloWebServiceTest} và +2 ca tie-breaker độ trễ TCP sau pilot ở \texttt{13bde8b}; bản đóng gói pilot v1.1.0 tại \texttt{16a7996} đạt 302/302 \texttt{testReleaseUnitTest}); 0 fail, 0 error, 0 skip. \\
 \hline
-Kiểm tra tĩnh Android Lint & {\footnotesize\texttt{:app:lintRelease}} & \textbf{0 lỗi} & 0 errors; đạt tiêu chuẩn chạy CI/Release (đã khắc phục toàn bộ 68 lỗi trước đó). \\
+Kiểm tra tĩnh Android Lint & {\footnotesize\texttt{:app:lintRelease}} & 0 lỗi & 0 errors; đạt tiêu chuẩn chạy CI/Release (đã khắc phục toàn bộ 68 lỗi trước đó). \\
 \hline
-Đóng gói \& Ký số APK Release & {\footnotesize\texttt{assembleRelease} + \texttt{apksigner}} & \textbf{Thành công} & \texttt{wifi-location-optimizer-v1.1.0.apk} (11,29 MB, \texttt{minSdk 26}, \texttt{targetSdk 34}), xác minh \texttt{apksigner verify --min-sdk-version 33} đạt; tích hợp HTTPS Backend. \\
+Đóng gói \& Ký số APK Release & {\footnotesize\texttt{assembleRelease} + \texttt{apksigner}} & Thành công & \texttt{wifi-location-optimizer-v1.1.0.apk} (11,29 MB, minSdk 26, targetSdk 34), xác minh \texttt{apksigner verify --min-sdk-version 33} đạt; tích hợp HTTPS Backend. \\
 \hline
-Backend API (Local \& Live HTTPS) & {\footnotesize\texttt{node --test} \& HTTP probe} & \textbf{Đạt} & 2/2 integration test local đạt; bản triển khai công khai \texttt{https://wlo-api.onrender.com} trả 200 tại \texttt{/health}, \texttt{/v1/advice} và 401 tại \texttt{/metrics} khi thiếu token. \\
+Backend API (Local \& Live HTTPS) & {\footnotesize\texttt{node --test} \& HTTP probe} & Đạt & 2/2 integration test local đạt; bản triển khai công khai \texttt{https://wlo-api.onrender.com} trả 200 tại \texttt{/health}, \texttt{/v1/advice} và 401 tại \texttt{/metrics} khi thiếu token. \\
 \hline
-Landing Page \& GitHub Actions CI & {\footnotesize\texttt{node --check} \& CI workflow} & \textbf{Đạt} & \texttt{Assignment 3 checks} và \texttt{pages build and deployment} chạy thành công trên GitHub Actions. \\
+Landing Page \& GitHub Actions CI & {\footnotesize\texttt{node --check} \& CI workflow} & Đạt & \texttt{Assignment 3 checks} và \texttt{pages build and deployment} chạy thành công trên GitHub Actions. \\
 \hline
 \end{tabularx}
 \end{table}
 
-\textit{Mã kiểm tra toàn vẹn (SHA-256) bản phát hành \texttt{v1.1.0}:} {\footnotesize\texttt{9605c086e1f646ff\allowbreak 38b963b6dfaaf4be\allowbreak 2035227564f47474\allowbreak 864f840c77e9abfe}}. Nhóm tiếp tục ghi nhận kết quả nghiệm thu thực tế trên thiết bị Android 13 ở Bảng~\ref{tab:device-qa}.
+\textit{Mã kiểm tra toàn vẹn (SHA-256) bản phát hành v1.1.0:} {\footnotesize\texttt{9605c086e1f646ff\allowbreak 38b963b6dfaaf4be\allowbreak 2035227564f47474\allowbreak 864f840c77e9abfe}}. Nhóm tiếp tục ghi nhận kết quả nghiệm thu thực tế trên thiết bị Android 13 ở Bảng~\ref{tab:device-qa}.

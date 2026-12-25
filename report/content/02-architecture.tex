@@ -1,7 +1,7 @@
 ﻿\section{Kiến trúc hệ thống và hiện thực}
 
 \subsection{Kiến trúc ứng dụng và dịch vụ hỗ trợ}
-Ứng dụng Android được tổ chức theo \textbf{Clean Architecture kết hợp MVVM} với 4 lớp tách biệt rõ trách nhiệm: \texttt{presentation} (Jetpack Compose, Navigation, ViewModel), \texttt{domain} (mô hình nghiệp vụ, UseCase), \texttt{data} (Repository, cảm biến Wi-Fi/GPS, Geocoder, HTTP client) và \texttt{core} (đo TCP socket, bảo vệ phiên mạng, kiểm tra quyền). Bên cạnh phần mềm di động, nhóm xây dựng dịch vụ Web bằng Node.js 24 chạy sau HTTPS để cung cấp gợi ý hành động và thu thập bộ đếm sự kiện ẩn danh cho Prometheus (Hình~\ref{fig:architecture}).
+Ứng dụng Android được tổ chức theo kiến trúc Clean Architecture kết hợp MVVM với 4 lớp tách biệt rõ trách nhiệm: \texttt{presentation} (Jetpack Compose, Navigation, ViewModel), \texttt{domain} (mô hình nghiệp vụ, UseCase), \texttt{data} (Repository, cảm biến Wi-Fi/GPS, Geocoder, HTTP client) và \texttt{core} (đo TCP socket, bảo vệ phiên mạng, kiểm tra quyền). Bên cạnh phần mềm di động, nhóm xây dựng dịch vụ Web bằng Node.js 24 chạy sau HTTPS để cung cấp gợi ý hành động và thu thập bộ đếm sự kiện ẩn danh cho Prometheus (Hình~\ref{fig:architecture}).
 
 \begin{figure}[H]
 \centering
@@ -78,7 +78,7 @@ Họp \& Học online (\texttt{VIDEO\_CALL}) & 40\% & 40\% & 20\% & 100\% \\
 \end{table}
 
 \subsection{Dịch vụ Backend, đặc tả API và giám sát Prometheus}
-Backend tại thư mục \texttt{backend/server.mjs} được viết bằng \textbf{Node.js 24 chuẩn thư viện tích hợp} (zero third-party runtime dependencies), đóng gói bằng \texttt{backend/Dockerfile} chạy dưới quyền user không đặc quyền (\texttt{node}), lưu bộ đếm theo ngày vào tệp JSON qua cơ chế ghi nguyên tử (\texttt{.tmp} $\rightarrow$ \texttt{renameSync}) và tự dọn dữ liệu quá 30 ngày UTC. Đặc tả OpenAPI 3.0.3 đã đồng bộ tại tệp \texttt{swagger.yaml} (Bảng~\ref{tab:api}).
+Backend tại thư mục \texttt{backend/server.mjs} được viết bằng Node.js 24 chuẩn thư viện tích hợp (zero third-party runtime dependencies), đóng gói bằng \texttt{backend/Dockerfile} chạy dưới quyền user không đặc quyền (\texttt{node}), lưu bộ đếm theo ngày vào tệp JSON qua cơ chế ghi nguyên tử (\texttt{.tmp} $\rightarrow$ \texttt{renameSync}) và tự dọn dữ liệu quá 30 ngày UTC. Đặc tả OpenAPI 3.0.3 đã đồng bộ tại tệp \texttt{swagger.yaml} (Bảng~\ref{tab:api}).
 
 \begin{table}[H]
 \centering
@@ -107,5 +107,5 @@ Backend tại thư mục \texttt{backend/server.mjs} được viết bằng \tex
   \item \textbf{Đa phiên bản Android (API 26--34, trọng tâm Android 13 / API 33):} Sử dụng \texttt{NetworkCallback} kèm cờ \texttt{FLAG\_INCLUDE\_\allowbreak LOCATION\_INFO} (Android 12+) và \texttt{GeocodeListener} bất đồng bộ của \texttt{Geocoder} trên Android 13+ (\texttt{ReverseGeocoder.kt}).
   \item \textbf{Khả năng chịu lỗi mạng (Offline-first Fallback):} Khi thiếu cấu hình \texttt{WLO\_BACKEND\_URL}, mất mạng hoặc API lỗi/quá hạn kết nối (2,5 giây ở bản \texttt{v1.1.0}; đã nâng lên 10 giây trên nhánh \texttt{main} cho bản kế tiếp để chịu cold-start Render Free), \texttt{WloWebService} trả về \texttt{null} an toàn; ứng dụng vẫn tính điểm, lưu và so sánh cục bộ đầy đủ.
   \item \textbf{Định vị đa nguồn \& Bản đồ miễn phí:} Kết hợp Google Play Services \texttt{FusedLocationProviderClient} (nhanh trong nhà) và \texttt{LocationManager} (fallback không phụ thuộc GMS), vẽ trên OSMDroid với tile Esri Đường phố/Vệ tinh không cần API Key trả phí.
-  \item \textbf{Quyền riêng tư theo thiết kế:} Công tắc chia sẻ thống kê mặc định \textbf{tắt} (opt-in). Ngay cả khi bật, ứng dụng chỉ gửi cặp \texttt{(event, category)}, tuyệt đối không gửi tên mạng, địa chỉ MAC, tọa độ hay mã thiết bị.
+  \item \textbf{Quyền riêng tư theo thiết kế:} Công tắc chia sẻ thống kê mặc định tắt (opt-in). Ngay cả khi bật, ứng dụng chỉ gửi cặp \texttt{(event, category)}, tuyệt đối không gửi tên mạng, địa chỉ MAC, tọa độ hay mã thiết bị.
 \end{itemize}

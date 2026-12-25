@@ -1,12 +1,12 @@
 \section{Kiểm thử, đảm bảo chất lượng và triển khai}
 
 \subsection{Chiến lược và kết quả kiểm thử tự động}
-Chiến lược kiểm thử gồm 3 lớp: (1) \textbf{Unit Test trên JVM} cho toàn bộ logic nghiệp vụ Android (Scoring Engine, PingTester, BenchmarkNetworkGuard, LiveRadar lifecycle, LocationRequestController, MapContent, SavedPlaces, BackupPolicy và WloWebService); (2) \textbf{Integration HTTP Test} bằng Node.js test runner cho Backend API với thư mục tạm cô lập; và (3) \textbf{Kiểm thử thủ công trên thiết bị Android 13 (API 33)} cho các kịch bản phụ thuộc phần cứng Wi-Fi/GPS thật.
+Chiến lược kiểm thử gồm 3 lớp: (1) Unit Test trên JVM cho toàn bộ logic nghiệp vụ Android (Scoring Engine, PingTester, BenchmarkNetworkGuard, LiveRadar lifecycle, LocationRequestController, MapContent, SavedPlaces, BackupPolicy và WloWebService); (2) Integration HTTP Test bằng Node.js test runner cho Backend API với thư mục tạm cô lập; và (3) Kiểm thử thủ công trên thiết bị Android 13 (API 33) cho các kịch bản phụ thuộc phần cứng Wi-Fi/GPS thật.
 
 \input{content/test-status}
 
 \subsection{Ma trận kiểm thử nghiệm thu trên thiết bị Android 13 (API 33)}
-Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được ghi nhận đầy đủ tại \texttt{report/\allowbreak evidence/\allowbreak ANDROID\_13.md}, thực hiện kết hợp trên \textbf{máy ảo chuẩn Android 13 (API 33, Google APIs)} và \textbf{điện thoại Android thật (Samsung)} cài trực tiếp từ link phát hành công khai \texttt{v1.1.0}. Toàn bộ phiên chạy không ghi nhận crash trong \texttt{logcat} (Bảng~\ref{tab:device-qa}).
+Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được ghi nhận đầy đủ tại \texttt{report/\allowbreak evidence/\allowbreak ANDROID\_13.md}, thực hiện kết hợp trên máy ảo chuẩn Android 13 (API 33, Google APIs) và điện thoại Android thật (Samsung) cài trực tiếp từ link phát hành công khai v1.1.0. Toàn bộ phiên chạy không ghi nhận crash trong \texttt{logcat} (Bảng~\ref{tab:device-qa}).
 
 \begin{table}[H]
 \centering
