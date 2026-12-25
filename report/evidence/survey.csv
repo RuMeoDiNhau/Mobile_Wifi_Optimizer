@@ -1,5 +1,5 @@
 participant_code,tested_at_utc,apk_version,android_api,context,T1_status,T1_seconds,T2_status,T2_seconds,T3_status,T3_seconds,T4_status,T4_seconds,ease_1_to_5,usefulness_1_to_5,satisfaction_1_to_5,observed_difficulty,suggestion,redacted_evidence_link
-P01,,,,,,,,,,,,,,,,,,
+P01,2026-12-25T01:37:00Z,1.1.0,Samsung Android,Phòng ở (Wi-Fi 5GHz),I,,I,,I,,I,,,,,3 lượt đo gần router 5GHz cùng đạt 98 điểm (51/54/58 ms) nên khó thấy điểm khác biệt giữa chỗ ngồi nếu không nhìn độ trễ TCP,Hiển thị rõ hơn chỉ số phân biệt khi đồng điểm cao nhất,report/evidence/screenshots/measure.png
 P02,,,,,,,,,,,,,,,,,,
 P03,,,,,,,,,,,,,,,,,,
 P04,,,,,,,,,,,,,,,,,,

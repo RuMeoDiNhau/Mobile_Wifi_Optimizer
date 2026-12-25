@@ -6,7 +6,7 @@ Ngày xác minh gần nhất: **25/12/2026** (môi trường Windows, JDK 17, Gr
 
 - **Backend Node.js (`node --test backend/server.test.mjs`):** **2/2 PASS** (khuyến nghị theo nhu cầu/điểm, chặn query sai, xác thực Bearer Token cho `/v1/summary` & `/metrics`, ghi đồng thời và chặn trường nhạy cảm như `ssid`).
 - **Landing Page (`node --check docs/landing-page/app.js`):** **PASS**.
-- **Android Unit Tests (`.\gradlew.bat --no-daemon :app:testDebugUnitTest`):** **29 test suites / 302 test cases — 302 PASS, 0 FAIL, 0 ERROR, 0 SKIPPED**.
+- **Android Unit Tests (`.\gradlew.bat --no-daemon :app:testDebugUnitTest`):** **29 test suites / 304 test cases — 304 PASS, 0 FAIL, 0 ERROR, 0 SKIPPED** (đã bổ sung 2 test xác minh cải tiến gợi ý độ trễ TCP khi đồng điểm cao nhất trên Wi-Fi 5GHz trong `HistoryComparisonTest.kt`).
   - Bao gồm 6 suite cốt lõi (`app/src/test/`) và 23 suite hồi quy (`tests/src/test/`), trong đó đã khắc phục hoàn toàn lỗi treo vòng lặp vô hạn ở `LiveRadarLifecycleTest` (30 test) và bổ sung `WloWebServiceTest` (4 test qua loopback `ServerSocket`).
 - **Android Lint (`.\gradlew.bat --no-daemon :app:lintDebug`):** **PASS — 0 errors, 14 warnings** (đã khắc phục toàn bộ 68 lỗi trước đó: 12 lỗi domain `device_*` trong backup XML và 56 lỗi xung đột `androidx.fragment:1.0.0`).
 - **Android Release Build & Signing (`-PwloBackendUrl=https://wlo-api.onrender.com`):** **BUILD SUCCESSFUL**.

@@ -22,13 +22,26 @@ fun historyComparison(spots: List<SavedSpotItem>): List<HistoryComparisonGroup> 
         if (group.isEmpty()) return@mapNotNull null
         val saved = group.filter { it.isSaved && it.score.measurement != null }
         val highest = saved.maxOfOrNull { it.score.finalScore }
-        val winners = saved.filter { it.score.finalScore == highest }.map { it.id }.toSet()
+        val winnerSpots = saved.filter { it.score.finalScore == highest }
+        val winners = winnerSpots.map { it.id }.toSet()
+        // When high-signal 5GHz spots tie on total score (e.g., 98 vs 98), surface the
+        // strictly lowest successful TCP latency as a practical secondary decision hint.
+        val validWinnerPings = winnerSpots.filter { it.score.pingSuccessful == true && it.score.rawPingMs >= 0 }
+        val bestTiePingMs = if (winners.size > 1 && validWinnerPings.size == winnerSpots.size) {
+            val minPing = validWinnerPings.minOf { it.score.rawPingMs }
+            val maxPing = validWinnerPings.maxOf { it.score.rawPingMs }
+            if (minPing < maxPing) minPing else null
+        } else null
         val rows = group.sortedWith(compareByDescending<SavedSpotItem> { it.score.finalScore }
             .thenByDescending { it.score.measurement?.measuredAtMillis }
             .thenBy { it.id }).map { spot ->
-            val label = if (saved.size < 2 || spot.id !in winners) null
-                else if (winners.size > 1) "Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này"
-                else "Tốt nhất trong các điểm đã lưu cho nhu cầu này"
+            val label = when {
+                saved.size < 2 || spot.id !in winners -> null
+                winners.size == 1 -> "Tốt nhất trong các điểm đã lưu cho nhu cầu này"
+                bestTiePingMs != null && spot.score.rawPingMs == bestTiePingMs ->
+                    "Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này · Độ trễ TCP thấp hơn (${bestTiePingMs} ms)"
+                else -> "Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này"
+            }
             HistoryComparisonRow(spot, label)
         }
         HistoryComparisonGroup(category, rows, saved.size)

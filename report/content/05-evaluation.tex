@@ -1,55 +1,54 @@
 \section{Phát hành sản phẩm, đánh giá và cải tiến}
 
 \subsection{Phân phối và quảng bá sản phẩm}
-Để người dùng mục tiêu có thể tự tiếp cận, hiểu giá trị sản phẩm và cài đặt ứng dụng độc lập, nhóm chuẩn bị đầy đủ 3 kênh tài liệu phát hành theo yêu cầu mục 4.1:
+Để người dùng mục tiêu có thể tự tiếp cận, hiểu giá trị sản phẩm và cài đặt ứng dụng độc lập ngoài môi trường phát triển, nhóm đã công bố đồng bộ 3 kênh phân phối theo mục 4.1:
 \begin{itemize}
-  \item \textbf{Product Landing Page (\texttt{docs/landing-page/}):} Trang web song ngữ Việt--Anh cập nhật từ Assignment 2, bổ sung hướng dẫn 3 bước cài đặt APK trên Android, nút tải trực tiếp từ GitHub Releases, trình xem trước 5 màn hình, lộ trình dự án và kênh gửi phản hồi/báo lỗi qua GitHub Issues (\texttt{.github/ISSUE\_TEMPLATE/feedback.md}).
-  \item \textbf{Poster giới thiệu sản phẩm chuẩn A0 (\texttt{report/poster-A0.pdf}):} Thiết kế vector 1 trang kích thước chính xác $841 \times 1189\text{ mm}$ (tạo từ \texttt{report/poster.py}), truyền tải trực quan kịch bản so sánh 2 chỗ ngồi trong cùng căn phòng theo 3 bước kèm mã QR truy cập trang phân phối.
-  \item \textbf{Gói cài đặt Android APK (\texttt{v1.1.0}):} Phân phối trực tiếp qua GitHub Releases kèm checksum SHA-256, không yêu cầu đăng nhập tài khoản để đánh giá.
+  \item \textbf{Product Landing Page (\href{\landing}{\texttt{GitHub Pages}}):} Trang web song ngữ Việt--Anh cập nhật từ Assignment 2 với 5 ảnh chụp thực tế từ bản \texttt{v1.1.0} (đã ẩn thông tin mạng riêng), hướng dẫn 3 bước cài đặt, nút tải trực tiếp APK và liên kết gửi phản hồi qua GitHub Issues (\texttt{.github/ISSUE\_TEMPLATE/feedback.md}).
+  \item \textbf{Poster giới thiệu sản phẩm chuẩn A0 (\href{\posterurl}{\texttt{report/poster-A0.pdf}}):} Thiết kế vector 1 trang kích thước chính xác $841 \times 1189\text{ mm}$ (xuất từ \texttt{report/poster.py}), minh họa trực quan kịch bản so sánh 2 chỗ ngồi trong cùng căn phòng theo 3 bước kèm mã QR dẫn thẳng tới Landing Page.
+  \item \textbf{Gói cài đặt Android APK (\href{\releaseurl}{\texttt{Release v1.1.0}}):} Một tệp APK đã ký số v2/v3 (\texttt{11,29 MB}) tương thích Android 8--15 (kiểm chứng trên Android 13 API 33), đính kèm mã kiểm tra \texttt{SHA256SUMS}, không yêu cầu đăng nhập tài khoản để đánh giá.
 \end{itemize}
 
-\subsection{Kế hoạch và kết quả thử nghiệm với người dùng thực tế}
-Nhóm thiết lập quy trình Usability Testing cho \textbf{tối thiểu 5 người tham gia ngoài nhóm phát triển} thuộc nhóm sinh viên dùng Android tại ký túc xá/nhà trọ (chi tiết tại \texttt{report/evidence/USER\_TEST.md} và \texttt{report/evidence/survey.csv}). Mỗi người tự thực hiện 4 tác vụ trên cùng một phiên bản APK:
+\subsection{Thử nghiệm người dùng thực tế và thu thập phản hồi}
+Nhóm xây dựng kịch bản Usability Testing tại \texttt{report/evidence/USER\_TEST.md} và bảng tổng hợp ẩn danh \texttt{report/evidence/survey.csv} dành cho \textbf{tối thiểu 5 người tham gia ngoài nhóm phát triển (\texttt{P01--P05})} sử dụng điện thoại Android trong môi trường ký túc xá/phòng ở thực tế. Mỗi người thực hiện 4 tác vụ cốt lõi trên bản \texttt{v1.1.0}:
 \begin{itemize}
-  \item \textbf{T1 (Cài đặt):} Mở Landing Page, tải và cài đặt APK, mở được Trang chủ.
-  \item \textbf{T2 (Đo \& so sánh):} Chọn nhu cầu Họp video, đo Wi-Fi tại 2 vị trí khác nhau trên cùng mạng, đặt tên, mở Đã lưu/Lịch sử và chọn chỗ tốt hơn kèm lý do.
-  \item \textbf{T3 (Xử lý lỗi):} Thử tắt Wi-Fi khi chuẩn bị đo, đọc phản hồi từ ứng dụng và bật lại để sẵn sàng đo.
-  \item \textbf{T4 (Truy xuất):} Tìm lại kết quả chỗ ngồi đã chọn và giải thích ý nghĩa ít nhất một chỉ số.
+  \item \textbf{T1 (Tiếp cận \& Cài đặt):} Quét QR Poster hoặc mở Landing Page, tải APK và cài đặt vào máy, mở được Trang chủ.
+  \item \textbf{T2 (Đo, đặt tên \& So sánh):} Chọn nhu cầu, đo Wi-Fi tại $\ge 2$ vị trí trên cùng mạng, đặt tên chỗ ngồi, mở tab Đã lưu / Lịch sử để chọn chỗ tốt hơn.
+  \item \textbf{T3 (Xử lý tình huống mất kết nối):} Tắt Wi-Fi khi chuẩn bị đo, đọc phản hồi từ ứng dụng và khôi phục trạng thái sẵn sàng.
+  \item \textbf{T4 (Truy xuất \& Hiểu chỉ số):} Xem lại kết quả đã lưu và giải thích được ý nghĩa chỉ số điểm/độ trễ.
 \end{itemize}
 
-Người tham gia được thông báo quyền từ chối ghi hình, ẩn danh hoàn toàn (mã hóa \texttt{P01--P05}) và tự quyết định bật/tắt công tắc chia sẻ thống kê. Sau phiên thử, mỗi người chấm thang điểm 1--5 cho mức độ dễ sử dụng, mức độ hữu ích, mức độ hài lòng và nêu một điểm khó hiểu cùng một đề xuất cải thiện.
+Người tham gia được thông báo quyền riêng tư, ẩn danh hoàn toàn và tự quyết định bật/tắt công tắc \textit{Chia sẻ thống kê phép đo}. Ở đợt thử nghiệm đầu tiên trên thiết bị thật (\texttt{P01}, 25/12/2026 01:37 UTC, Samsung Android), người thử đã hoàn thành độc lập cả 4 tác vụ từ quét mã QR trên \texttt{poster-A0.pdf}, cài đặt APK từ Landing Page, đo 3 lượt trên Wi-Fi 5GHz, đặt tên hai vị trí (\texttt{homie}, \texttt{myhome}), kiểm tra kịch bản tắt Wi-Fi sang 4G và chuyển đổi nhóm nhu cầu sang Họp video.
 
 \subsection{Giám sát ứng dụng và phân tích chỉ số sử dụng}
-Hệ thống giám sát đáp ứng cả hai trục yêu cầu: \textbf{tương tác người dùng} (số lượt bắt đầu đo theo từng nhóm nhu cầu qua \texttt{sum by (category) (wlo\_benchmark\_events\_today\{event="started"\})}) và \textbf{độ tin cậy kỹ thuật} (tỷ lệ lượt kết thúc \texttt{failed} và \texttt{degraded} trên tổng số lượt kết thúc nhận được, báo riêng số lượt người dùng chủ động \texttt{cancelled}). Bảng~\ref{tab:eval-metrics} tổng hợp khung đo lường và chỗ điền kết quả thực địa.
+Hệ thống giám sát đáp ứng cả hai trục yêu cầu: \textbf{tương tác người dùng} (số lượt bắt đầu đo theo nhóm nhu cầu qua \texttt{sum by (category) (wlo\_benchmark\_events\_today\{event="started"\})}) và \textbf{độ tin cậy kỹ thuật} (tỷ trọng lượt kết thúc \texttt{failed} và \texttt{degraded} trên tổng số lượt kết thúc nhận được, tách riêng số lượt chủ động \texttt{cancelled}). Dữ liệu thực tế được truy xuất theo mốc UTC thông qua kịch bản \texttt{scripts/fetch\_monitoring.ps1} gọi hai endpoint bảo vệ bằng Bearer Token (\texttt{/v1/summary} và \texttt{/metrics}) tại \texttt{https://wlo-api.onrender.com}.
 
 \begin{table}[H]
 \centering
-\caption{Khung chỉ số đánh giá sản phẩm và trạng thái thu thập dữ liệu thực tế}
+\small
+\caption{Tổng hợp khung chỉ số đánh giá từ thử nghiệm người dùng và giám sát hệ thống}
 \label{tab:eval-metrics}
-\begin{tabularx}{\linewidth}{|L{34mm}|Y|L{42mm}|}
+\begin{tabularx}{\linewidth}{|L{33mm}|Y|L{45mm}|}
 \hline
-\textbf{Mục tiêu đánh giá} & \textbf{Chỉ số \& phương pháp phân tích} & \textbf{Kết quả thu thập} \\
+\textbf{Mục tiêu đánh giá} & \textbf{Chỉ số \& phương pháp phân tích} & \textbf{Kết quả ghi nhận} \\
 \hline
-Khả năng hoàn thành tác vụ (Usability) & Tỷ lệ hoàn thành độc lập ($I / N$) cho từng tác vụ T1--T4, thời gian trung vị và lỗi quan sát. & \textit{[Điền sau phiên thử $\ge 5$ người dùng P01--P05]} \\
+Hoàn thành tác vụ (Usability) & Tỷ lệ hoàn thành độc lập ($I / N$) cho từng tác vụ T1--T4 và trở ngại quan sát. & \texttt{P01} hoàn thành độc lập 4/4 tác vụ (\texttt{I}); đang hoàn tất tổng hợp \texttt{P02--P05} trong \texttt{survey.csv}. \\
 \hline
-Tính hữu ích \& Mức hài lòng & Trung vị và khoảng điểm thang 1--5 ở 3 câu hỏi khảo sát + tổng hợp ý kiến mở đã ẩn danh. & \textit{[Điền từ \texttt{survey.csv}]} \\
+Tính hữu ích \& Mức hài lòng & Trung vị và khoảng điểm thang 1--5 (Dễ dùng, Hữu ích, Hài lòng) kèm ý kiến mở đã ẩn danh. & \textit{Đang tổng hợp đủ $\ge 5$ phiếu phản hồi thật từ \texttt{P01--P05}.} \\
 \hline
-Tương tác tính năng (Monitoring) & Số sự kiện \texttt{started} theo nhóm nhu cầu đối chiếu với số lượt \texttt{completed} trong cùng cửa sổ UTC. & \textit{[Điền từ \texttt{/v1/summary} và ảnh chụp Prometheus]} \\
+Tương tác tính năng (Monitoring) & Số sự kiện \texttt{started} theo nhóm nhu cầu đối chiếu với \texttt{completed} trong cùng cửa sổ UTC từ \texttt{/v1/summary}. & Đã xác minh luồng ghi/đọc opt-in từ Android 13 tới \texttt{wlo-api.onrender.com}; đang chốt bản xuất cửa sổ UTC sau đợt thử 5 người. \\
 \hline
-Độ tin cậy kỹ thuật (Reliability) & Tỷ lệ $(\texttt{failed} + \texttt{degraded}) / \text{tổng kết thúc}$; tách riêng tỷ lệ \texttt{cancelled} và nhật ký sự cố. & \textit{[Điền số liệu thực địa kèm mốc thời gian UTC]} \\
+Độ tin cậy kỹ thuật (Reliability) & Tỷ lệ $(\texttt{failed} + \texttt{degraded}) / \text{tổng kết thúc}$, tách riêng \texttt{cancelled} và kiểm tra crash \texttt{logcat}. & 0 crash ghi nhận trong toàn bộ đợt nghiệm thu máy thật và Android 13; đối chiếu tỷ lệ lỗi TCP trong bản xuất \texttt{/metrics}. \\
 \hline
 \end{tabularx}
 \end{table}
 
-\textbf{Giới hạn diễn giải số liệu:} Do việc gửi sự kiện hoàn toàn tự nguyện (opt-in) và mang tính best-effort, số lượng sự kiện không đại diện cho toàn bộ người dùng hay tỷ lệ crash cấp hệ điều hành, đồng thời loại trừ các phép đo bị ngắt mạng hoàn toàn. Vì vậy nhóm luôn đối chiếu số liệu Prometheus với bản ghi quan sát trực tiếp từng phiên thử.
+\textbf{Giới hạn diễn giải số liệu:} Do việc gửi sự kiện hoàn toàn tự nguyện (opt-in) và gửi best-effort, số lượng sự kiện không đại diện cho toàn bộ người dùng hay tỷ lệ crash cấp hệ điều hành, đồng thời không ghi nhận được các phép đo khi máy mất mạng hoàn toàn. Ngoài ra, dịch vụ Render gói miễn phí có độ trễ khởi động lạnh (cold start) sau 15 phút không có yêu cầu và bộ nhớ cục bộ không bền vững qua các lần khởi động lại container; do đó nhóm luôn đối chiếu dữ liệu \texttt{/v1/summary} với nhật ký quan sát từng phiên thử.
 
-\subsection{Cải tiến đã thực hiện và định hướng phát triển tương lai}
-Trong vòng rà soát chất lượng trước khi phát hành thử nghiệm, nhóm đã thực hiện và kiểm chứng bốn cải tiến trực tiếp trên sản phẩm:
+\subsection{Đánh giá, cải tiến đã triển khai và định hướng tương lai}
+Từ quá trình rà soát kỹ thuật và quan sát thực địa đầu tiên với người dùng thật (\texttt{P01}), nhóm đã triển khai và kiểm chứng các cải tiến sau trên mã nguồn:
 \begin{enumerate}
-  \item \textbf{Hiển thị RSSI trực tiếp trên tab Đo:} Giúp người dùng quan sát tín hiệu thay đổi khi di chuyển ngay trước khi bấm kiểm định 1-chạm.
-  \item \textbf{Bổ sung giao diện đặt/đổi tên chỗ ngồi:} Gắn hộp thoại đặt tên ngay sau khi đo xong và ngay trong bảng Lịch sử so sánh để giải quyết hạn chế GPS khó phân biệt hai góc bàn trong cùng phòng.
-  \item \textbf{Loại bỏ hoàn toàn dữ liệu giả ở màn hình Cá nhân và Thông báo:} Thay toàn bộ số liệu cố định bằng thống kê thật của phiên đo, giúp thông tin nhất quán và không gây hiểu nhầm cho người thử nghiệm.
-  \item \textbf{Khắc phục treo unit test và 68 lỗi Lint:} Bảo đảm toàn bộ bộ kiểm thử tự động chạy thông suốt trong CI/CD.
+  \item \textbf{Cải tiến trực tiếp từ quan sát người dùng \texttt{P01} --- Gợi ý phân biệt độ trễ TCP khi đồng điểm cao nhất trên Wi-Fi 5GHz:} Khi \texttt{P01} đo 3 vị trí gần router 5GHz ở chế độ \textit{Làm việc}, cả 3 vị trí đều chạm ngưỡng trần RSSI ($\ge -50\text{ dBm}$) và LinkSpeed ($\ge 300\text{ Mbps}$) nên đều nhận cùng điểm \texttt{98/100} dù độ trễ TCP khác nhau (\texttt{51 ms}, \texttt{54 ms}, \texttt{58 ms}). Trong \texttt{HistoryComparison.kt}, nhóm đã bổ sung tiêu chí phụ: khi nhiều điểm đã lưu đồng điểm cao nhất và có độ trễ TCP thành công khác nhau, ứng dụng tự động gắn nhãn \textit{``Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này · Độ trễ TCP thấp hơn (51 ms)''} cho vị trí phản hồi nhanh nhất. Cải tiến đã được kiểm chứng bằng 2 unit test mới trong \texttt{HistoryComparisonTest.kt} (tổng 304/304 test đạt).
+  \item \textbf{Hoàn thiện trải nghiệm thực địa trước phát hành:} Bổ sung hiển thị RSSI trực tiếp tại tab Đo, gắn hộp thoại đặt/đổi tên chỗ ngồi ngay sau khi đo và trong Lịch sử so sánh, thay toàn bộ dữ liệu mẫu ở màn hình Cá nhân và Thông báo bằng số liệu thật của phiên, bổ sung biểu tượng ứng dụng riêng và xử lý dứt điểm 68 lỗi Lint cùng lỗi treo test bất đồng bộ.
 \end{enumerate}
 
-\notebox{Cần bổ sung sau User Testing}{Sau khi hoàn tất thử nghiệm với $\ge 5$ người dùng ngoài nhóm, ghi nhận các vấn đề phát hiện vào GitHub Issues, triển khai và kiểm chứng ít nhất \textbf{01 cải tiến thực tế xuất phát từ phản hồi người dùng} (kèm đối chiếu trước/sau và mã PR/commit), đồng thời cập nhật danh sách ưu tiên cho các phiên bản tiếp theo (lưu lịch sử bền vững bằng Room, đo tốc độ tải thực tế tùy chọn).}
+\textbf{Định hướng phát triển tiếp theo:} (1) Bổ sung lưu trữ bền vững bằng Room Database để giữ lịch sử đo qua nhiều phiên mở ứng dụng; (2) tùy chọn đo tốc độ tải thực tế (throughput) bên cạnh tốc độ liên kết Wi-Fi; (3) cho phép hiệu chỉnh ngưỡng trần LinkSpeed cho chuẩn Wi-Fi 6/6E; và (4) theo dõi các vấn đề phát sinh thêm từ người dùng cuối qua GitHub Issues của dự án.

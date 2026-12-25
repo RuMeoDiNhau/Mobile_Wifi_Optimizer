@@ -128,4 +128,26 @@ class HistoryComparisonTest {
         assertSame(second.score, rows[1].spot.score)
         assertNotNull(rows.first().bestLabel)
     }
+
+    @Test fun tied_highest_scores_highlight_lower_tcp_latency_to_help_5ghz_seat_choice() {
+        val homie = spot("homie", 98, study, time = 2000L).let {
+            it.copy(score = it.score.copy(rawPingMs = 51L, pingSuccessful = true))
+        }
+        val myhome = spot("myhome", 98, study, time = 1000L).let {
+            it.copy(score = it.score.copy(rawPingMs = 58L, pingSuccessful = true))
+        }
+        val rows = historyComparison(listOf(homie, myhome)).single().rows
+        val homieLabel = rows.single { it.spot.id == "homie" }.bestLabel!!
+        val myhomeLabel = rows.single { it.spot.id == "myhome" }.bestLabel!!
+        assertTrue(homieLabel.startsWith("Đồng điểm cao nhất"))
+        assertTrue(homieLabel.contains("51 ms"))
+        assertEquals("Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này", myhomeLabel)
+    }
+
+    @Test fun tied_highest_scores_with_identical_or_failed_tcp_do_not_invent_latency_tiebreaker() {
+        val failedA = spot("a", 0, study).let { it.copy(score = it.score.copy(rawPingMs = 2000L, pingSuccessful = false)) }
+        val failedB = spot("b", 0, study).let { it.copy(score = it.score.copy(rawPingMs = 1500L, pingSuccessful = false)) }
+        val rows = historyComparison(listOf(failedA, failedB)).single().rows
+        assertTrue(rows.all { it.bestLabel == "Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này" })
+    }
 }
