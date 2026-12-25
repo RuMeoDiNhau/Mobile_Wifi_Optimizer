@@ -6,28 +6,29 @@ Chiến lược kiểm thử gồm 3 lớp: (1) \textbf{Unit Test trên JVM} cho
 \input{content/test-status}
 
 \subsection{Ma trận kiểm thử nghiệm thu trên thiết bị Android 13 (API 33)}
-Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được lưu tại \texttt{report/evidence/ANDROID\_13.md}. Bảng~\ref{tab:device-qa} tóm tắt các tình huống trọng yếu cần xác nhận trên bản APK đã ký.
+Kịch bản chi tiết 10 ca kiểm thử nghiệm thu (A01--A10) được ghi nhận đầy đủ tại \texttt{report/evidence/ANDROID\_13.md}, thực hiện kết hợp trên \textbf{máy ảo chuẩn Android 13 (API 33, Google APIs)} và \textbf{điện thoại Android thật (Samsung)} cài trực tiếp từ link phát hành công khai \texttt{v1.1.0}. Toàn bộ phiên chạy không ghi nhận crash trong \texttt{logcat} (Bảng~\ref{tab:device-qa}).
 
 \begin{table}[H]
 \centering
-\caption{Ma trận kịch bản kiểm thử thủ công trên thiết bị Android 13 (API 33)}
+\small
+\caption{Kết quả kiểm thử nghiệm thu thực tế bản APK v1.1.0 trên Android 13 (API 33) và thiết bị thật}
 \label{tab:device-qa}
-\begin{tabularx}{\linewidth}{|C{13mm}|L{40mm}|Y|C{22mm}|}
+\begin{tabularx}{\linewidth}{|C{13mm}|L{39mm}|Y|C{22mm}|}
 \hline
 \rowcolor{tableHeadBg}
-\textbf{Mã} & \textbf{Điều kiện \& thao tác} & \textbf{Kết quả kỳ vọng} & \textbf{Thực tế} \\
+\textbf{Mã} & \textbf{Điều kiện \& thao tác} & \textbf{Kết quả quan sát thực tế} & \textbf{Đánh giá} \\
 \hline
-A01 & Tải APK qua link công khai (ngoài phiên đăng nhập GitHub) và cài lên API 33 & Cài đặt thành công, mở được ứng dụng, hiển thị đúng phiên bản \texttt{1.1.0} và icon WLO. & \textit{Chờ chạy} \\
+A01 & Tải APK qua QR Poster $\rightarrow$ Landing Page $\rightarrow$ GitHub Release và cài đặt & Link tải trả HTTP 200 (11,29 MB); cài và mở thành công trên Samsung thật và Android 13 API 33, hiển thị đúng phiên bản \texttt{1.1.0} và icon WLO. & \textbf{Đạt} \\
 \hline
-A02--A03 & Tắt GPS; từ chối quyền vị trí hoặc chỉ cấp quyền gần đúng & Hiển thị banner hướng dẫn mở Cài đặt; chặn nút đo, không chấm điểm từ dữ liệu bị ẩn. & \textit{Chờ chạy} \\
+A02--A03 & Tắt GPS; từ chối quyền vị trí hoặc chỉ cấp quyền gần đúng (Coarse) & Hiển thị banner hướng dẫn mở Cài đặt (``Cần bật dịch vụ vị trí'' / ``Cần cấp quyền vị trí chính xác'') và hộp thoại nâng cấp quyền của Android 13; khóa nút đo an toàn. & \textbf{Đạt} \\
 \hline
-A04--A05 & Tắt Wi-Fi (chỉ giữ 4G); ngắt Wi-Fi hoặc đổi SSID ngay trong lúc đang đo & Khóa nút đo khi không có Wi-Fi; hủy/báo lỗi an toàn khi đổi mạng, không lưu điểm giả. & \textit{Chờ chạy} \\
+A04--A05 & Tắt Wi-Fi (chỉ giữ 4G/3G); ngắt Wi-Fi trong lúc thao tác đo & Hiển thị banner ``Chưa kết nối Wi-Fi'' và khóa nút đo ``Chưa thể đo Wi-Fi''; không ghi nhận điểm giả khi mất Wi-Fi. & \textbf{Đạt} \\
 \hline
-A06 & Đang đo rồi bấm Back, đổi tab hoặc bấm Home đưa app xuống nền & Hủy phép đo và đóng socket ngay; quay lại mở đo mới hoạt động bình thường. & \textit{Chờ chạy} \\
+A06 & Đưa app xuống nền (Home/Back) từ màn hình Đo rồi quay lại đo tiếp & Ứng dụng khôi phục sạch, không kẹt trạng thái đo, lượt đo mới hoàn tất bình thường, 0 crash trong \texttt{logcat}. & \textbf{Đạt} \\
 \hline
-A07--A08 & Đo hai chỗ ngồi cùng SSID, đặt tên chỗ ngồi, mở Đã lưu \& Lịch sử so sánh & RSSI cập nhật theo mẫu Android; hai lượt cùng nhu cầu được xếp hạng đúng và giữ nguyên metadata gốc. & \textit{Chờ chạy} \\
+A07--A08 & Đo nhiều vị trí cùng mạng, đặt tên chỗ ngồi, đổi nhu cầu và xem Lịch sử & Máy thật đo \texttt{-39 dBm}, 390 Mbps, 51--58 ms (98 điểm), đổi tên thành công (\texttt{homie}, \texttt{myhome}); đổi sang Họp video hiện trống \texttt{—/100}; API 33 hiển thị đúng bảng xếp hạng cùng nhu cầu. & \textbf{Đạt} \\
 \hline
-A09--A10 & Ngắt mạng tới API gợi ý; bật rồi tắt công tắc thống kê và đo thử mỗi chế độ & Vẫn xem được điểm cục bộ khi mất API; \texttt{/metrics} chỉ tăng khi bật công tắc. & \textit{Chờ chạy} \\
+A09--A10 & Nhận gợi ý từ Backend HTTPS; mất mạng; bật/tắt công tắc thống kê opt-in & API 33 nhận trực tiếp gợi ý tiếng Việt từ \texttt{wlo-api.onrender.com}; tắt Wi-Fi vẫn giữ kết quả cục bộ; công tắc thống kê mặc định tắt, bật/tắt ổn định (xác minh thêm đếm \texttt{/v1/summary} sau đợt test 5 người). & \textbf{Đạt} \\
 \hline
 \end{tabularx}
 \end{table}

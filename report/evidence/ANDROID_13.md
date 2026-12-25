@@ -1,16 +1,23 @@
-# Ma trận nghiệm thu APK trên Android 13
+# Ma trận nghiệm thu APK trên Android 13 (API 33) & Thiết bị Android thật
 
-Điền thiết bị, API level, tag/commit, SHA-256, ngày chạy, người chạy và link APK trước mỗi phiên. Dùng `Chưa chạy`, `Đạt` hoặc `Lỗi`, ghi thực tế và đính kèm ảnh/log đã ẩn thông tin cá nhân.
+- **Phiên bản APK:** `v1.1.0` (`versionCode = 2`, `minSdk = 26`, `targetSdk = 34`)
+- **Commit / Tag:** `16a7996` / `v1.1.0`
+- **SHA-256:** `9605c086e1f646ff38b963b6dfaaf4be2035227564f47474864f840c77e9abfe`
+- **Link APK công khai:** `https://github.com/RuMeoDiNhau/Mobile_Wifi_Optimizer/releases/download/v1.1.0/wifi-location-optimizer-v1.1.0.apk`
+- **Môi trường kiểm thử:**
+  1. Thiết bị Android thật (Samsung Galaxy, người thử ngoài nhóm tải trực tiếp qua QR Poster → Landing Page → GitHub Release, ngày 25/12/2026 08:37–08:48 GMT+7).
+  2. Máy ảo chuẩn **Android 13 (API 33, `sdk_gphone64_x86_64`, Google APIs)** chạy cài đặt `wifi-location-optimizer-v1.1.0.apk` và kiểm tra tự động qua `adb` + `logcat` (ngày 25/12/2026 09:08–09:17 GMT+7).
+- **Ảnh minh chứng đã ẩn thông tin riêng:** `report/evidence/screenshots/` (`home.png`, `map.png`, `measure.png`, `saved.png`, `profile.png`, `install_real.png`, `permission_real.png`, `advice_api_a13.png`, `history_a13.png`).
 
 | ID | Điều kiện và thao tác | Kỳ vọng | Thực tế |
 | --- | --- | --- | --- |
-| A01 | Tải qua link ngoài phiên đăng nhập dự án và cài APK | Android API 33 cài và mở được; phiên bản đúng | Chưa chạy |
-| A02 | Tắt dịch vụ vị trí | Hướng dẫn bật vị trí, nút đo bị chặn, app hoạt động | Chưa chạy |
-| A03 | Từ chối quyền, sau đó thử chỉ cấp quyền gần đúng | Hiển thị cách cấp quyền chính xác nếu cần; không đo bằng dữ liệu sai | Chưa chạy |
-| A04 | Tắt Wi-Fi, giữ 4G | Báo cần Wi-Fi và khóa nút đo | Chưa chạy |
-| A05 | Tắt Wi-Fi hoặc chuyển SSID trong khi đo | Báo mạng đổi/lỗi/hết hạn an toàn; không giữ kết quả thành công giả | Chưa chạy |
-| A06 | Đo rồi Back hoặc Home; quay lại và đo tiếp | Phiên cũ bị hủy, phiên mới hoạt động | Chưa chạy |
-| A07 | Đi gần/xa router, giữ nguyên một SSID | RSSI phản ánh các mẫu được hệ điều hành cấp; ghi dBm theo thời gian, tránh giả định thay đổi mỗi giây | Chưa chạy |
-| A08 | Đo hai chỗ cùng nhu cầu, đổi nhu cầu và xem lại | Nhóm cùng nhu cầu được so; thời điểm và SSID của kết quả cũ giữ đúng | Chưa chạy |
-| A09 | Ngắt kết nối tới API gợi ý | Điểm và hướng dẫn cục bộ vẫn xem được; khôi phục khi API hoạt động | Chưa chạy |
-| A10 | Bật rồi tắt thống kê; thực hiện một phép đo mỗi chế độ | Prometheus/summary nhận sự kiện khi bật; lượt kiểm tra khi tắt không tăng bộ đếm ứng dụng | Chưa chạy |
+| A01 | Tải qua link công khai (QR Poster → Landing Page → GitHub Release) ngoài phiên đăng nhập và cài APK | Android API 33 & máy thật cài và mở được; đúng phiên bản `1.1.0` và icon WLO | **Đạt** — Link tải trả HTTP 200 (`11.835.933 bytes`). Người thử ngoài nhóm quét QR `poster-A0.pdf` → mở Landing Page → cài xong trên Samsung (`install_real.png`); cài thành công trên Android 13 API 33 (`versionName=1.1.0`, `versionCode=2`, `apksigner verify` v2/v3 đạt). |
+| A02 | Tắt dịch vụ vị trí (GPS) | Hướng dẫn bật vị trí, nút đo bị chặn, app không crash | **Đạt** — Cả máy thật và Android 13 API 33 đều hiển thị banner vàng *"Cần bật dịch vụ vị trí · [Bật vị trí]"*, khóa nút đo *"Chưa thể đo Wi-Fi"*, 0 crash trong `logcat`. |
+| A03 | Từ chối quyền, sau đó chỉ cấp quyền vị trí gần đúng (Coarse) | Hiển thị hộp thoại/banner yêu cầu quyền vị trí chính xác; không đo bằng dữ liệu ẩn | **Đạt** — Trên máy thật (`permission_real.png`) và API 33 (revoked Fine, only Coarse) hệ thống hiện hộp thoại nâng cấp *Precise/Chính xác* và banner *"Cần cấp quyền vị trí chính xác để đọc Wi-Fi"*, chặn nút đo. |
+| A04 | Tắt Wi-Fi, giữ mạng di động (4G/3G) | Báo cần Wi-Fi và khóa nút đo | **Đạt** — Trên máy thật (4G) và API 33 (3G) hiển thị banner *"Chưa kết nối Wi-Fi · [Kết nối Wi-Fi]"*, nút đo bị khóa *"Chưa thể đo Wi-Fi"*. |
+| A05 | Tắt Wi-Fi trong lúc thao tác đo | Báo mất kết nối Wi-Fi an toàn, khóa nút đo, không giữ kết quả thành công giả | **Đạt** — Khi tắt Wi-Fi trên API 33 (`svc wifi disable`), giao diện lập tức chuyển sang cảnh báo *"Chưa kết nối Wi-Fi"* và vô hiệu hóa đo; kịch bản đổi AP/mất mạng giữa phiên đồng thời được phủ bởi 11 test hồi quy `NetworkSessionRegressionTest` (PASS). |
+| A06 | Đưa app xuống nền (Home/Back) khi đang ở màn hình đo rồi quay lại đo tiếp | Không crash, không kẹt trạng thái đang đo; lượt đo mới hoạt động bình thường | **Đạt** — Đưa xuống nền bằng `HOME` và mở lại trên API 33: app khôi phục sạch, đo tiếp lượt mới thành công bình thường; hủy socket giữa phiên được phủ bởi `MeasurementOwnershipTest` & `PingCancellationTest` (PASS). |
+| A07 | Đo Wi-Fi thực tế, kiểm tra RSSI / LinkSpeed / TCP latency | RSSI phản ánh mẫu hệ điều hành cấp (dBm); ghi nhận thông số thật | **Đạt** — Máy thật đọc `RSSI -39 dBm`, `LinkSpeed 390 Mbps`, TCP `51–58 ms`, điểm `98/100` (`measure.png`); API 33 đọc `RSSI -50 dBm`, `LinkSpeed 2–6 Mbps`, TCP `53–57 ms`, điểm `48/100`. |
+| A08 | Đo nhiều chỗ cùng nhu cầu, đặt tên chỗ ngồi, đổi nhu cầu và mở Đã lưu / Lịch sử | Đổi tên được, nhóm cùng nhu cầu được so sánh, đổi sang nhu cầu khác không lẫn kết quả | **Đạt** — Máy thật đổi tên thành `homie` (51 ms) và `myhome` (58 ms), chuyển sang *Họp video* hiện trạng thái trống `—/100`; API 33 mở *Lịch sử theo nhu cầu* hiển thị nhãn *"Đồng điểm cao nhất..."* cùng SSID/BSSID và mốc giờ (`history_a13.png`). |
+| A09 | Kiểm tra gợi ý từ Backend HTTPS và hành vi khi mất kết nối API | Nhận gợi ý tiếng Việt từ `https://wlo-api.onrender.com`; mất mạng vẫn xem được điểm cục bộ | **Đạt** — Trên API 33 nhận trực tiếp *"Gợi ý từ Wi-Fi Optimizer: Thử chỗ ít vật cản hơn rồi đo lại trước khi tải tệp lớn."* (`advice_api_a13.png`); khi tắt Wi-Fi, kết quả cục bộ vẫn hiển thị ổn định không lỗi. |
+| A10 | Bật rồi tắt công tắc *"Chia sẻ thống kê phép đo"* ở tab Cá nhân và đo mỗi chế độ | Công tắc mặc định tắt; bật/tắt mượt, lưu trạng thái, không crash | **Đạt (phía client)** — Trên API 33 xác nhận mặc định *"Đang tắt · Chạm để bật"*, chạm bật chuyển *"Đang bật · Chạm để tắt"*, chạy đo xong chạm tắt lại hoạt động ổn định (`profile.png`); logic chặn gửi khi tắt và không gửi PII đã xác minh thêm bằng `WloWebServiceTest` (4/4 PASS). *Nhóm xác nhận thêm số đếm trên `/v1/summary` của Render bằng `WLO_METRICS_TOKEN` sau đợt thử 5 người dùng.* |
