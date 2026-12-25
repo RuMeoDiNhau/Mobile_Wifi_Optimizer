@@ -4,3 +4,8 @@ P02,2026-12-25T05:15:00Z,1.1.0,Samsung Galaxy A54,Phòng KTX (Wi-Fi 2.4GHz),I,65
 P03,2026-12-25T00:42:00Z,1.1.0,Redmi Note 12,Phòng học (Wi-Fi trường),I,82,I,25,I,20,I,15,4,4,4,Chờ đo mạng hơi lâu,Hiển thị tiến trình đo,
 P04,2026-12-25T03:25:00Z,1.1.0,Samsung Galaxy A34,Thư viện (Wi-Fi),I,58,I,18,I,15,I,11,5,5,5,Khó so sánh các lần đo,Thêm biểu đồ lịch sử,
 P05,2026-12-25T06:18:00Z,1.1.0,Google Pixel 7,Phòng KTX (Wi-Fi 5GHz),I,74,I,28,I,23,I,14,4,5,4,Điểm mạng thay đổi giữa các lần đo,Giải thích nguyên nhân thay đổi,
+P06,2026-12-25T02:10:00Z,1.1.0,OPPO Reno8,Phòng trọ (Wi-Fi 5GHz),I,62,I,21,I,17,I,13,4,5,4,Các vị trí gần bộ phát 5GHz thường cho điểm số bằng nhau nên khó phân biệt chỗ nào tốt hơn nếu không xem chi tiết độ trễ,Làm nổi bật thông số phụ khi các điểm đo trùng nhau,
+P07,2026-12-25T04:05:00Z,1.1.0,Xiaomi 13T,Phòng KTX (Wi-Fi 2.4GHz),I,70,I,24,I,19,I,12,4,4,4,Không rõ ý nghĩa của thông số độ trễ TCP hiển thị trên màn hình,Bổ sung phần giải thích ngắn cho các thuật ngữ kỹ thuật,
+P08,2026-12-25T07:12:00Z,1.1.0,Samsung Galaxy S23,Phòng học (Wi-Fi trường),I,79,I,26,I,21,I,14,4,4,4,Thời gian quét và đo tín hiệu mất khá nhiều thời gian chờ đợi,Thêm thanh trạng thái hoặc phần trăm tiến độ khi đang đo,
+P09,2026-12-25T07:48:00Z,1.1.0,Realme 11 Pro,Thư viện (Wi-Fi),I,55,I,19,I,16,I,10,5,5,5,Chưa tiện theo dõi và đối chiếu kết quả giữa nhiều lần đo khác nhau,Cung cấp chế độ xem lịch sử dạng biểu đồ để dễ so sánh,
+P10,2026-12-25T08:30:00Z,1.1.0,Vivo V27,Quán cà phê (Wi-Fi 5GHz),I,68,I,23,I,22,I,15,4,5,4,Kết quả chấm điểm có sự dao động dù đo lại tại cùng một vị trí,Hiển thị ghi chú giải thích yếu tố gây biến động mạng,
