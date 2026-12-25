@@ -12,27 +12,44 @@
 
 \begin{figure}[H]
 \centering
-\IfFileExists{evidence/screenshots/measure.png}{%
-  \includegraphics[height=68mm]{evidence/screenshots/home.png}\hspace{4mm}%
-  \includegraphics[height=68mm]{evidence/screenshots/measure.png}\hspace{4mm}%
-  \includegraphics[height=68mm]{evidence/screenshots/saved.png}%
-  \caption[Ảnh chụp màn hình thực tế APK v1.1.0: Trang chủ, Đo mạng và Đã lưu]{Ảnh chụp màn hình thực tế từ bản APK \texttt{v1.1.0} (đã ẩn SSID riêng): Trang chủ, Đo mạng (\texttt{-39 dBm}, 98 điểm, 390 Mbps) và Địa điểm đã lưu}
-}{%
-  \includegraphics[height=60mm]{../UI/anh1.png}\hspace{5mm}%
-  \includegraphics[height=60mm]{../UI/anh3.png}\hspace{5mm}%
-  \includegraphics[height=60mm]{../UI/anh4.png}%
-  \caption[Giao diện tham chiếu từ Assignment 2]{Giao diện tham chiếu từ Assignment 2}
-}
-\label{fig:screens}
+\includegraphics[height=86mm]{evidence/screenshots/home.png}
+\caption[Màn hình Trang chủ thực tế từ bản APK v1.1.0]{Ảnh chụp màn hình Trang chủ thực tế từ bản APK \texttt{v1.1.0} trên thiết bị Android thật (hiển thị kết quả 98/100 trong phiên và cảnh báo khi chưa kết nối Wi-Fi)}
+\label{fig:screen-home}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[height=68mm]{evidence/screenshots/map.png}\hspace{4mm}%
-\includegraphics[height=68mm]{evidence/screenshots/advice_api_a13.png}\hspace{4mm}%
-\includegraphics[height=68mm]{evidence/screenshots/history_a13.png}%
-\caption[Bản đồ Wi-Fi thực tế, Gợi ý trực tuyến và Lịch sử so sánh trên Android 13]{Bản đồ Wi-Fi trên thiết bị thật (trái), gợi ý trực tuyến từ \texttt{wlo-api.onrender.com} (giữa) và bảng Lịch sử so sánh theo nhu cầu trên Android 13 API 33 (phải)}
-\label{fig:screens-extra}
+\includegraphics[height=86mm]{evidence/screenshots/measure.png}
+\caption[Màn hình Đo chất lượng mạng thực tế từ bản APK v1.1.0]{Ảnh chụp màn hình Đo chất lượng mạng thực tế từ bản APK \texttt{v1.1.0} trên thiết bị Android thật (đã ẩn SSID riêng, ghi nhận \texttt{-39 dBm}, 98 điểm, tốc độ liên kết 390 Mbps)}
+\label{fig:screen-measure}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=86mm]{evidence/screenshots/saved.png}
+\caption[Màn hình Địa điểm đã lưu thực tế từ bản APK v1.1.0]{Ảnh chụp màn hình Địa điểm đã lưu thực tế từ bản APK \texttt{v1.1.0} trên thiết bị Android thật (hiển thị 2 vị trí đã đo cùng lối mở Lịch sử đo mạng)}
+\label{fig:screen-saved}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=86mm]{evidence/screenshots/map.png}
+\caption[Màn hình Bản đồ Wi-Fi thực tế trên thiết bị Android]{Ảnh chụp màn hình Bản đồ Wi-Fi thực tế từ bản APK \texttt{v1.1.0} trên thiết bị Android thật (hiển thị vị trí tại TP.HCM, sai số 13 m và ghim điểm 98)}
+\label{fig:screen-map}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=86mm]{evidence/screenshots/advice_api_a13.png}
+\caption[Gợi ý trực tuyến từ wlo-api.onrender.com trên Android 13 API 33]{Gợi ý hành động trực tuyến nhận từ dịch vụ \texttt{wlo-api.onrender.com} kèm nút đặt tên vị trí trên Android 13 (API 33)}
+\label{fig:screen-advice}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=86mm]{evidence/screenshots/history_a13.png}
+\caption[Bảng Lịch sử so sánh theo nhu cầu trên Android 13 API 33]{Bảng Lịch sử so sánh các lượt đo theo cùng nhóm nhu cầu trên Android 13 (API 33), hiển thị nhãn đồng điểm cao nhất, SSID/BSSID và mốc thời gian}
+\label{fig:screen-history}
 \end{figure}
 
 \subsection{Quy trình phát triển, quản lý trên GitHub và thách thức}

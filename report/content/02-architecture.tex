@@ -66,7 +66,6 @@ Nếu toàn bộ 3 lượt TCP đều thất bại ($p_{\text{fail}} = 100\%$), 
 \label{tab:weights}
 \begin{tabularx}{\linewidth}{|Y|C{22mm}|C{24mm}|C{24mm}|C{18mm}|}
 \hline
-\rowcolor{tableHeadBg}
 \textbf{Nhóm nhu cầu (\texttt{UseCaseCategory})} & \textbf{RSSI ($w_r$)} & \textbf{Độ trễ TCP ($w_t$)} & \textbf{LinkSpeed ($w_s$)} & \textbf{Tổng} \\
 \hline
 Chơi game (\texttt{GAMING}) & 30\% & 60\% & 10\% & 100\% \\
@@ -87,7 +86,6 @@ Backend tại thư mục \texttt{backend/server.mjs} được viết bằng \tex
 \label{tab:api}
 \begin{tabularx}{\linewidth}{|C{15mm}|L{32mm}|L{25mm}|Y|}
 \hline
-\rowcolor{tableHeadBg}
 \textbf{Method} & \textbf{Đường dẫn} & \textbf{Xác thực} & \textbf{Chức năng và ràng buộc kiểm tra đầu vào} \\
 \hline
 \texttt{GET} & \texttt{/health} & Công khai & Kiểm tra trạng thái sống của dịch vụ, trả \texttt{\{"status":"ok","api":1\}}. \\

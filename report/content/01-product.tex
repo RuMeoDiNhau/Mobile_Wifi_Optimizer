@@ -16,7 +16,6 @@ Trong quá trình triển khai từ Assignment 1 và Assignment 2 sang sản ph�
 \label{tab:mvp-scope}
 \begin{tabularx}{\linewidth}{|L{27mm}|C{20mm}|Y|Y|}
 \hline
-\rowcolor{tableHeadBg}
 \textbf{Hạng mục} & \textbf{Trạng thái} & \textbf{Hiện thực thực tế trong bản 1.1.0} & \textbf{Thay đổi và lý do kỹ thuật} \\
 \hline
 Quản lý quyền và điều kiện đo & Hoàn thiện & Kiểm tra quyền vị trí chính xác (Android 10+), dịch vụ GPS và trạng thái Wi-Fi trước và trong khi đo; có nút mở nhanh Cài đặt hệ thống. & Bỏ quyền \texttt{NEARBY\_WIFI\_DEVICES} vì ứng dụng chỉ đọc SSID/BSSID và vị trí, không quản lý kết nối Wi-Fi lân cận. \\
