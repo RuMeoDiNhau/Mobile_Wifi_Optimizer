@@ -80,8 +80,9 @@ class WloWebService(
             try {
                 val connection = URL(baseUrl + path).openConnection() as HttpURLConnection
                 try {
-                    connection.connectTimeout = 2_500
-                    connection.readTimeout = 2_500
+                    // CHANGED: Raise timeout from 2.5s to 10s on IO thread to tolerate Render Free cold starts.
+                    connection.connectTimeout = 10_000
+                    connection.readTimeout = 10_000
                     connection.instanceFollowRedirects = false
                     block(connection)
                 } finally {

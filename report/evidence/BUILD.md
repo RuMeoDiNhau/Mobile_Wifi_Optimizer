@@ -9,8 +9,8 @@ Ngày xác minh gần nhất: **25/12/2026** (môi trường Windows, JDK 17, Gr
 - **Android Unit Tests (`.\gradlew.bat --no-daemon :app:testDebugUnitTest`):** **29 test suites / 304 test cases — 304 PASS, 0 FAIL, 0 ERROR, 0 SKIPPED** (đã bổ sung 2 test xác minh cải tiến gợi ý độ trễ TCP khi đồng điểm cao nhất trên Wi-Fi 5GHz trong `HistoryComparisonTest.kt`).
   - Bao gồm 6 suite cốt lõi (`app/src/test/`) và 23 suite hồi quy (`tests/src/test/`), trong đó đã khắc phục hoàn toàn lỗi treo vòng lặp vô hạn ở `LiveRadarLifecycleTest` (30 test) và bổ sung `WloWebServiceTest` (4 test qua loopback `ServerSocket`).
 - **Android Lint (`.\gradlew.bat --no-daemon :app:lintDebug`):** **PASS — 0 errors, 14 warnings** (đã khắc phục toàn bộ 68 lỗi trước đó: 12 lỗi domain `device_*` trong backup XML và 56 lỗi xung đột `androidx.fragment:1.0.0`).
-- **Android Release Build & Signing (`-PwloBackendUrl=https://wlo-api.onrender.com`):** **BUILD SUCCESSFUL**.
-  - `:app:testReleaseUnitTest`: **29/29 suites — 302/302 PASS (0 fail, 0 error)**.
+- **Android Release Build & Signing (`v1.1.0` tại commit `16a7996`, `-PwloBackendUrl=https://wlo-api.onrender.com`):** **BUILD SUCCESSFUL**.
+  - `:app:testReleaseUnitTest` (tại mốc đóng gói pilot `16a7996`): **29/29 suites — 302/302 PASS (0 fail, 0 error)**; sau pilot `P01`, nhánh `main` (`13bde8b`+) bổ sung cải tiến tie-breaker TCP (`HistoryComparison.kt`, +2 unit test → **304/304 PASS**) và nâng timeout `WloWebService.kt` lên 10s cho bản kế tiếp `v1.1.1`.
   - `:app:lintRelease`: **PASS (0 errors)**.
   - Đã `zipalign` + ký số bằng `apksigner` (build-tools `34.0.0`) và xác minh `apksigner verify --min-sdk-version 33`: **Verifies (OK)**.
   - Đầu ra: `release-dist/wifi-location-optimizer-v1.1.0.apk` (11.835.933 bytes / 11,29 MB, `versionName = 1.1.0`, `versionCode = 2`).

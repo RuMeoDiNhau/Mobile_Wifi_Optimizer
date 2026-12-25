@@ -19,7 +19,7 @@
 
   \node[wbox,right=of vm] (client) {\textbf{WloWebService (Android)}\\HttpURLConnection (HTTPS, opt-in)};
   \node[wbox,below=of client] (web) {\textbf{Node.js 24 Backend API}\\\texttt{/health}, \texttt{/v1/advice}, \texttt{/v1/events}};
-  \node[wbox,below=of web] (store) {\textbf{Persistent Volume \& Metrics}\\\texttt{events.json} (30 ngày UTC) \& \texttt{/metrics}};
+  \node[wbox,below=of web] (store) {\textbf{Local JSON Store \& Metrics}\\\texttt{events.json} (30 ngày UTC) \& \texttt{/metrics}};
   \node[wbox,below=of store] (prom) {\textbf{Prometheus Monitoring}\\Scrape định kỳ bằng Bearer Token};
 
   \draw[edge] (ui) -- (vm);
@@ -105,7 +105,7 @@ Backend tại thư mục \texttt{backend/server.mjs} được viết bằng \tex
 \begin{itemize}
   \item \textbf{Jetpack Compose + Kotlin Coroutines:} Phù hợp để phản ứng tức thời theo trạng thái quyền, phần cứng Wi-Fi và tiến trình đo (Idle, Measuring, Completed, Failed, Cancelled) mà không bị rò rỉ callback UI.
   \item \textbf{Đa phiên bản Android (API 26--34, trọng tâm Android 13 / API 33):} Sử dụng \texttt{NetworkCallback} kèm cờ \texttt{FLAG\_INCLUDE\_\allowbreak LOCATION\_INFO} (Android 12+) và \texttt{GeocodeListener} bất đồng bộ của \texttt{Geocoder} trên Android 13+ (\texttt{ReverseGeocoder.kt}).
-  \item \textbf{Khả năng chịu lỗi mạng (Offline-first Fallback):} Khi thiếu cấu hình \texttt{WLO\_BACKEND\_URL}, mất mạng hoặc API lỗi/quá hạn 2,5 giây, \texttt{WloWebService} trả về \texttt{null} an toàn; ứng dụng vẫn tính điểm, lưu và so sánh cục bộ đầy đủ.
+  \item \textbf{Khả năng chịu lỗi mạng (Offline-first Fallback):} Khi thiếu cấu hình \texttt{WLO\_BACKEND\_URL}, mất mạng hoặc API lỗi/quá hạn kết nối (2,5 giây ở bản \texttt{v1.1.0}; đã nâng lên 10 giây trên nhánh \texttt{main} cho bản kế tiếp để chịu cold-start Render Free), \texttt{WloWebService} trả về \texttt{null} an toàn; ứng dụng vẫn tính điểm, lưu và so sánh cục bộ đầy đủ.
   \item \textbf{Định vị đa nguồn \& Bản đồ miễn phí:} Kết hợp Google Play Services \texttt{FusedLocationProviderClient} (nhanh trong nhà) và \texttt{LocationManager} (fallback không phụ thuộc GMS), vẽ trên OSMDroid với tile Esri Đường phố/Vệ tinh không cần API Key trả phí.
   \item \textbf{Quyền riêng tư theo thiết kế:} Công tắc chia sẻ thống kê mặc định \textbf{tắt} (opt-in). Ngay cả khi bật, ứng dụng chỉ gửi cặp \texttt{(event, category)}, tuyệt đối không gửi tên mạng, địa chỉ MAC, tọa độ hay mã thiết bị.
 \end{itemize}
