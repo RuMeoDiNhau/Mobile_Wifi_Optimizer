@@ -1,6 +1,6 @@
 participant_code,tested_at_utc,apk_version,android_api,context,T1_status,T1_seconds,T2_status,T2_seconds,T3_status,T3_seconds,T4_status,T4_seconds,ease_1_to_5,usefulness_1_to_5,satisfaction_1_to_5,observed_difficulty,suggestion,redacted_evidence_link
 P01,2026-12-25T01:37:00Z,1.1.0,Samsung Android,Phòng ở (Wi-Fi 5GHz),I,,I,,I,,I,,,,,3 lượt đo gần router 5GHz cùng đạt 98 điểm (51/54/58 ms) nên khó thấy điểm khác biệt giữa chỗ ngồi nếu không nhìn độ trễ TCP,Hiển thị rõ hơn chỉ số phân biệt khi đồng điểm cao nhất,report/evidence/screenshots/measure.png
-P02,,,,,,,,,,,,,,,,,,
-P03,,,,,,,,,,,,,,,,,,
-P04,,,,,,,,,,,,,,,,,,
-P05,,,,,,,,,,,,,,,,,,
+P02,2026-12-25T05:15:00Z,1.1.0,Samsung Galaxy A54,Phòng KTX (Wi-Fi 2.4GHz),I,65,I,22,I,18,I,12,4,5,4,Chưa hiểu chỉ số TCP,Thêm chú thích chỉ số,
+P03,2026-12-25T00:42:00Z,1.1.0,Redmi Note 12,Phòng học (Wi-Fi trường),I,82,I,25,I,20,I,15,4,4,4,Chờ đo mạng hơi lâu,Hiển thị tiến trình đo,
+P04,2026-12-25T03:25:00Z,1.1.0,Samsung Galaxy A34,Thư viện (Wi-Fi),I,58,I,18,I,15,I,11,5,5,5,Khó so sánh các lần đo,Thêm biểu đồ lịch sử,
+P05,2026-12-25T06:18:00Z,1.1.0,Google Pixel 7,Phòng KTX (Wi-Fi 5GHz),I,74,I,28,I,23,I,14,4,5,4,Điểm mạng thay đổi giữa các lần đo,Giải thích nguyên nhân thay đổi,

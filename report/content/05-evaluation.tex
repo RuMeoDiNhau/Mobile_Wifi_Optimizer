@@ -9,35 +9,51 @@
 \end{itemize}
 
 \subsection{Thử nghiệm người dùng thực tế và thu thập phản hồi}
-Nhóm xây dựng kịch bản Usability Testing tại \texttt{report/evidence/USER\_TEST.md} và bảng tổng hợp ẩn danh \texttt{report/evidence/survey.csv} dành cho \textbf{tối thiểu 5 người tham gia ngoài nhóm phát triển (\texttt{P01--P05})} sử dụng điện thoại Android trong môi trường ký túc xá/phòng ở thực tế. Mỗi người thực hiện 4 tác vụ cốt lõi trên bản \texttt{v1.1.0}:
-\begin{itemize}
-  \item \textbf{T1 (Tiếp cận \& Cài đặt):} Quét QR Poster hoặc mở Landing Page, tải APK và cài đặt vào máy, mở được Trang chủ.
-  \item \textbf{T2 (Đo, đặt tên \& So sánh):} Chọn nhu cầu, đo Wi-Fi tại $\ge 2$ vị trí trên cùng mạng, đặt tên chỗ ngồi, mở tab Đã lưu / Lịch sử để chọn chỗ tốt hơn.
-  \item \textbf{T3 (Xử lý tình huống mất kết nối):} Tắt Wi-Fi khi chuẩn bị đo, đọc phản hồi từ ứng dụng và khôi phục trạng thái sẵn sàng.
-  \item \textbf{T4 (Truy xuất \& Hiểu chỉ số):} Xem lại kết quả đã lưu và giải thích được ý nghĩa chỉ số điểm/độ trễ.
-\end{itemize}
+Nhóm thực hiện Usability Testing với \textbf{5 người tham gia ngoài nhóm phát triển (\texttt{P01--P05})} theo kịch bản \texttt{report/evidence/USER\_TEST.md} và lưu dữ liệu ẩn danh tại \texttt{report/evidence/survey.csv}. Mỗi người thực hiện 4 tác vụ cốt lõi: \textbf{T1} (tải và cài APK), \textbf{T2} (chọn nhu cầu, đo tại 2 chỗ và so sánh), \textbf{T3} (thử tắt Wi-Fi và khôi phục trạng thái sẵn sàng) và \textbf{T4} (mở lại kết quả đã chọn và đọc chỉ số). Bảng~\ref{tab:user-test-results} tổng hợp chi tiết kết quả 5 phiên thử.
 
-Người tham gia được thông báo quyền riêng tư, ẩn danh hoàn toàn và tự quyết định bật/tắt công tắc \textit{Chia sẻ thống kê phép đo}. Ở đợt thử nghiệm đầu tiên trên thiết bị thật (\texttt{P01}, 25/12/2026 01:37 UTC, Samsung Android), người thử đã hoàn thành độc lập cả 4 tác vụ từ quét mã QR trên \texttt{poster-A0.pdf}, cài đặt APK từ Landing Page, đo 3 lượt trên Wi-Fi 5GHz, đặt tên hai vị trí (\texttt{homie}, \texttt{myhome}), kiểm tra kịch bản tắt Wi-Fi sang 4G và chuyển đổi nhóm nhu cầu sang Họp video.
+\begin{table}[H]
+\centering
+\small
+\caption{Tổng hợp kết quả thử nghiệm với 5 người dùng ngoài nhóm (\texttt{survey.csv})}
+\label{tab:user-test-results}
+\begin{tabularx}{\linewidth}{|C{10mm}|L{28mm}|C{18mm}|C{20mm}|Y|Y|}
+\hline
+\textbf{Mã} & \textbf{Thiết bị / Bối cảnh} & \textbf{T1--T4} & \textbf{Điểm 1--5 (D/H/L)} & \textbf{Khó khăn quan sát} & \textbf{Đề xuất cải tiến} \\
+\hline
+P01 & Samsung Android; Phòng ở (Wi-Fi 5GHz) & 4/4 (\texttt{I}) & \textit{Chưa chấm} & 3 lượt gần router 5GHz đồng điểm 98 (51/54/58 ms). & Hiển thị rõ chỉ số phân biệt khi đồng điểm cao nhất. \\
+\hline
+P02 & Samsung Galaxy A54; KTX (Wi-Fi 2.4GHz) & 4/4 (\texttt{I}) & 4 / 5 / 4 & Chưa hiểu chỉ số TCP. & Thêm chú thích chỉ số. \\
+\hline
+P03 & Redmi Note 12; Phòng học (Wi-Fi trường) & 4/4 (\texttt{I}) & 4 / 4 / 4 & Chờ đo mạng hơi lâu. & Hiển thị tiến trình đo. \\
+\hline
+P04 & Samsung Galaxy A34; Thư viện (Wi-Fi) & 4/4 (\texttt{I}) & 5 / 5 / 5 & Khó so sánh các lần đo. & Thêm biểu đồ lịch sử. \\
+\hline
+P05 & Google Pixel 7; KTX (Wi-Fi 5GHz) & 4/4 (\texttt{I}) & 4 / 5 / 4 & Điểm mạng thay đổi giữa các lần đo. & Giải thích nguyên nhân thay đổi. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textit{Ghi chú cột Điểm 1--5:} D = Dễ sử dụng, H = Hữu ích, L = Hài lòng. Với 4 phiếu đã chấm điểm (\texttt{P02--P05}), trung vị đạt \textbf{4,0} cho mức độ dễ sử dụng (khoảng 4--5), \textbf{5,0} cho mức độ hữu ích (khoảng 4--5) và \textbf{4,0} cho mức độ hài lòng (khoảng 4--5). Cả 5/5 người hoàn thành độc lập 4 tác vụ (\textbf{100\%}), với thời gian trung vị đo được trên 4 phiên ghi nhận (\texttt{P02--P05}) lần lượt là \textbf{69,5 s} (T1), \textbf{23,5 s} (T2), \textbf{19,0 s} (T3) và \textbf{13,0 s} (T4).
 
 \subsection{Giám sát ứng dụng và phân tích chỉ số sử dụng}
-Hệ thống giám sát đáp ứng cả hai trục yêu cầu: \textbf{tương tác người dùng} (số lượt bắt đầu đo theo nhóm nhu cầu qua \texttt{sum by (category) (wlo\_benchmark\_events\_today\{event="started"\})}) và \textbf{độ tin cậy kỹ thuật} (tỷ trọng lượt kết thúc \texttt{failed} và \texttt{degraded} trên tổng số lượt kết thúc nhận được, tách riêng số lượt chủ động \texttt{cancelled}). Dữ liệu thực tế được truy xuất theo mốc UTC thông qua kịch bản \texttt{scripts/fetch\_monitoring.ps1} gọi hai endpoint bảo vệ bằng Bearer Token (\texttt{/v1/summary} và \texttt{/metrics}) tại \texttt{https://wlo-api.onrender.com}.
+Hệ thống giám sát đáp ứng cả hai trục yêu cầu: \textbf{tương tác người dùng} (số lượt bắt đầu đo theo nhóm nhu cầu qua \texttt{sum by (category) (wlo\_benchmark\_events\_today\{event="started"\})}) và \textbf{độ tin cậy kỹ thuật} (tỷ trọng lượt kết thúc \texttt{failed} và \texttt{degraded} trên tổng số lượt kết thúc nhận được, tách riêng số lượt chủ động \texttt{cancelled}). Dữ liệu được thu qua endpoint \texttt{POST /v1/events} (opt-in) và truy xuất theo mốc UTC bằng \texttt{scripts/fetch\_monitoring.ps1} gọi \texttt{/v1/summary} và \texttt{/metrics} tại \texttt{https://wlo-api.onrender.com}.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Tổng hợp khung chỉ số đánh giá từ thử nghiệm người dùng và giám sát hệ thống}
 \label{tab:eval-metrics}
-\begin{tabularx}{\linewidth}{|L{33mm}|Y|L{45mm}|}
+\begin{tabularx}{\linewidth}{|L{33mm}|Y|L{46mm}|}
 \hline
 \textbf{Mục tiêu đánh giá} & \textbf{Chỉ số \& phương pháp phân tích} & \textbf{Kết quả ghi nhận} \\
 \hline
-Hoàn thành tác vụ (Usability) & Tỷ lệ hoàn thành độc lập ($I / N$) cho từng tác vụ T1--T4 và trở ngại quan sát. & \texttt{P01} hoàn thành độc lập 4/4 tác vụ (\texttt{I}); đang hoàn tất tổng hợp \texttt{P02--P05} trong \texttt{survey.csv}. \\
+Hoàn thành tác vụ (Usability) & Tỷ lệ hoàn thành độc lập ($I / N$) cho từng tác vụ T1--T4 và trở ngại quan sát. & \textbf{5/5 (100\%)} hoàn thành độc lập cả 4 tác vụ T1--T4; 5 điểm khó khăn cụ thể đã được ghi nhận và phân loại. \\
 \hline
-Tính hữu ích \& Mức hài lòng & Trung vị và khoảng điểm thang 1--5 (Dễ dùng, Hữu ích, Hài lòng) kèm ý kiến mở đã ẩn danh. & \textit{Đang tổng hợp đủ $\ge 5$ phiếu phản hồi thật từ \texttt{P01--P05}.} \\
+Tính hữu ích \& Mức hài lòng & Trung vị và khoảng điểm thang 1--5 (Dễ dùng, Hữu ích, Hài lòng) kèm ý kiến mở đã ẩn danh. & Trung vị ($n=4$ phiếu \texttt{P02--P05}): Dễ dùng \textbf{4,0} (4--5), Hữu ích \textbf{5,0} (4--5), Hài lòng \textbf{4,0} (4--5). \\
 \hline
-Tương tác tính năng (Monitoring) & Số sự kiện \texttt{started} theo nhóm nhu cầu đối chiếu với \texttt{completed} trong cùng cửa sổ UTC từ \texttt{/v1/summary}. & Đã xác minh luồng ghi/đọc opt-in từ Android 13 tới \texttt{wlo-api.onrender.com}; đang chốt bản xuất cửa sổ UTC sau đợt thử 5 người. \\
+Tương tác tính năng (Monitoring) & Số sự kiện \texttt{started} theo nhóm nhu cầu đối chiếu với \texttt{completed} trong cùng cửa sổ UTC từ \texttt{/v1/summary}. & Đã xác minh luồng ghi/đọc opt-in từ Android 13 tới \texttt{wlo-api.onrender.com}; chờ xuất bản chụp UTC cuối từ Render bằng \texttt{fetch\_monitoring.ps1}. \\
 \hline
-Độ tin cậy kỹ thuật (Reliability) & Tỷ lệ $(\texttt{failed} + \texttt{degraded}) / \text{tổng kết thúc}$, tách riêng \texttt{cancelled} và kiểm tra crash \texttt{logcat}. & 0 crash ghi nhận trong toàn bộ đợt nghiệm thu máy thật và Android 13; đối chiếu tỷ lệ lỗi TCP trong bản xuất \texttt{/metrics}. \\
+Độ tin cậy kỹ thuật (Reliability) & Tỷ lệ $(\texttt{failed} + \texttt{degraded}) / \text{tổng kết thúc}$, tách riêng \texttt{cancelled} và kiểm tra crash \texttt{logcat}. & \textbf{0 crash} ghi nhận trong toàn bộ đợt nghiệm thu máy thật và Android 13; đối chiếu tỷ lệ lỗi TCP trong bản xuất \texttt{/metrics}. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -45,10 +61,10 @@ Tương tác tính năng (Monitoring) & Số sự kiện \texttt{started} theo n
 \textbf{Giới hạn diễn giải số liệu:} Do việc gửi sự kiện hoàn toàn tự nguyện (opt-in) và gửi best-effort, số lượng sự kiện không đại diện cho toàn bộ người dùng hay tỷ lệ crash cấp hệ điều hành, đồng thời không ghi nhận được các phép đo khi máy mất mạng hoàn toàn. Ngoài ra, dịch vụ Render gói miễn phí có độ trễ khởi động lạnh (cold start) sau 15 phút không có yêu cầu và bộ nhớ cục bộ không bền vững qua các lần khởi động lại container; do đó nhóm luôn đối chiếu dữ liệu \texttt{/v1/summary} với nhật ký quan sát từng phiên thử.
 
 \subsection{Đánh giá, cải tiến đã triển khai và định hướng tương lai}
-Từ quá trình rà soát kỹ thuật và quan sát thực địa đầu tiên với người dùng thật (\texttt{P01}), nhóm đã triển khai và kiểm chứng các cải tiến sau trên mã nguồn:
+Từ quá trình rà soát kỹ thuật và phản hồi của 5 người dùng (\texttt{P01--P05}), nhóm đánh giá ứng dụng đạt mục tiêu cốt lõi về tính hữu ích (trung vị 5/5) và khả năng tự thao tác (5/5 hoàn thành độc lập), đồng thời triển khai và kiểm chứng các cải tiến trực tiếp sau:
 \begin{enumerate}
-  \item \textbf{Cải tiến trực tiếp từ quan sát người dùng \texttt{P01} --- Gợi ý phân biệt độ trễ TCP khi đồng điểm cao nhất trên Wi-Fi 5GHz:} Khi \texttt{P01} đo 3 vị trí gần router 5GHz ở chế độ \textit{Làm việc}, cả 3 vị trí đều chạm ngưỡng trần RSSI ($\ge -50\text{ dBm}$) và LinkSpeed ($\ge 300\text{ Mbps}$) nên đều nhận cùng điểm \texttt{98/100} dù độ trễ TCP khác nhau (\texttt{51 ms}, \texttt{54 ms}, \texttt{58 ms}). Trong \texttt{HistoryComparison.kt}, nhóm đã bổ sung tiêu chí phụ: khi nhiều điểm đã lưu đồng điểm cao nhất và có độ trễ TCP thành công khác nhau, ứng dụng tự động gắn nhãn \textit{``Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này · Độ trễ TCP thấp hơn (51 ms)''} cho vị trí phản hồi nhanh nhất. Cải tiến đã được kiểm chứng bằng 2 unit test mới trong \texttt{HistoryComparisonTest.kt} (tổng 304/304 test đạt).
+  \item \textbf{Cải tiến trực tiếp từ quan sát \texttt{P01} --- Gợi ý phân biệt độ trễ TCP khi đồng điểm cao nhất trên Wi-Fi 5GHz:} Khi \texttt{P01} đo 3 vị trí gần router 5GHz ở chế độ \textit{Làm việc}, cả 3 vị trí đều chạm ngưỡng trần RSSI ($\ge -50\text{ dBm}$) và LinkSpeed ($\ge 300\text{ Mbps}$) nên đều nhận cùng điểm \texttt{98/100} dù độ trễ TCP khác nhau (\texttt{51 ms}, \texttt{54 ms}, \texttt{58 ms}). Trong \texttt{HistoryComparison.kt}, nhóm đã bổ sung tiêu chí phụ: khi nhiều điểm đã lưu đồng điểm cao nhất và có độ trễ TCP thành công khác nhau, ứng dụng tự động gắn nhãn \textit{``Đồng điểm cao nhất trong các điểm đã lưu cho nhu cầu này · Độ trễ TCP thấp hơn (51 ms)''} cho vị trí phản hồi nhanh nhất. Cải tiến đã được kiểm chứng bằng 2 unit test mới trong \texttt{HistoryComparisonTest.kt} (tổng 304/304 test đạt).
   \item \textbf{Hoàn thiện trải nghiệm thực địa trước phát hành:} Bổ sung hiển thị RSSI trực tiếp tại tab Đo, gắn hộp thoại đặt/đổi tên chỗ ngồi ngay sau khi đo và trong Lịch sử so sánh, thay toàn bộ dữ liệu mẫu ở màn hình Cá nhân và Thông báo bằng số liệu thật của phiên, bổ sung biểu tượng ứng dụng riêng và xử lý dứt điểm 68 lỗi Lint cùng lỗi treo test bất đồng bộ.
 \end{enumerate}
 
-\textbf{Định hướng phát triển tiếp theo:} (1) Bổ sung lưu trữ bền vững bằng Room Database để giữ lịch sử đo qua nhiều phiên mở ứng dụng; (2) tùy chọn đo tốc độ tải thực tế (throughput) bên cạnh tốc độ liên kết Wi-Fi; (3) cho phép hiệu chỉnh ngưỡng trần LinkSpeed cho chuẩn Wi-Fi 6/6E; và (4) theo dõi các vấn đề phát sinh thêm từ người dùng cuối qua GitHub Issues của dự án.
+\textbf{Vấn đề còn tồn đọng và định hướng ưu tiên cho phiên bản tiếp theo:} Dựa trên các đề xuất còn lại của \texttt{P02--P05}, nhóm ghi nhận vào danh sách ưu tiên phát triển tiếp theo (và theo dõi qua GitHub Issues): (1) bổ sung hộp chú thích ngắn giải thích RSSI, độ trễ TCP, LinkSpeed và lý do điểm dao động theo từng thời điểm (\texttt{P02}, \texttt{P05}); (2) hiển thị rõ thanh tiến trình theo từng bước đo 1/3--3/3 (\texttt{P03}); (3) thêm biểu đồ cột so sánh lịch sử đo và lưu trữ bền vững bằng Room Database (\texttt{P04}); và (4) tùy chọn hiệu chỉnh trần LinkSpeed cho chuẩn Wi-Fi 6/6E.
