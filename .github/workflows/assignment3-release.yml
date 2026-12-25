@@ -15,7 +15,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 34
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
       - name: Check HTTPS backend and compile
         run: |
           set -euo pipefail
