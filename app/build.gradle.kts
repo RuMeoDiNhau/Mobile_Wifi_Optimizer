@@ -23,8 +23,8 @@ android {
         applicationId = "com.mobilelegend.wlo"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
         buildConfigField("String", "WLO_BACKEND_URL", "\"$wloBackendUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
