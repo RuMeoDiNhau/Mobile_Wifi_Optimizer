@@ -23,7 +23,8 @@ fun mapContent(
     query: String,
     filter: MapFilterChip,
     showDemo: Boolean,
-    selectedPlaceId: String?
+    selectedPlaceId: String?,
+    isSelectionDismissed: Boolean = false
 ): MapContent {
     val search = query.trim()
     val filtered = visibleMapPlaces(places, showDemo).filter { place ->
@@ -37,7 +38,11 @@ fun mapContent(
         }
         matchesQuery && matchesFilter
     }
-    val selected = filtered.find { it.id == selectedPlaceId } ?: filtered.firstOrNull()
+    val selected = if (isSelectionDismissed) {
+        null
+    } else {
+        filtered.find { it.id == selectedPlaceId } ?: filtered.firstOrNull()
+    }
     val emptyMessage = when {
         filtered.isNotEmpty() -> null
         search.isNotEmpty() || filter != MapFilterChip.ALL ->

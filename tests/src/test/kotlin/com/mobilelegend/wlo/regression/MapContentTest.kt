@@ -203,4 +203,36 @@ class MapContentTest {
             }
         }
     }
+
+    @Test fun dismissed_selection_keeps_markers_and_clears_detail_card_without_empty_message() {
+        val a = place("a", "Alpha")
+        val b = place("b", "Beta")
+        val result = mapContent(
+            places = listOf(a, b),
+            query = "",
+            filter = MapFilterChip.ALL,
+            showDemo = false,
+            selectedPlaceId = a.id,
+            isSelectionDismissed = true
+        )
+        assertEquals(listOf(a, b), result.places)
+        assertNull(result.selectedPlace)
+        assertNull(result.emptyMessage)
+    }
+
+    @Test fun reselecting_after_dismissal_restores_the_tapped_place() {
+        val a = place("a", "Alpha")
+        val b = place("b", "Beta")
+        val dismissed = mapContent(listOf(a, b), "", MapFilterChip.ALL, false, null, isSelectionDismissed = true)
+        assertNull(dismissed.selectedPlace)
+        val reopened = mapContent(listOf(a, b), "", MapFilterChip.ALL, false, b.id, isSelectionDismissed = false)
+        assertSame(b, reopened.selectedPlace)
+        assertNull(reopened.emptyMessage)
+    }
+
+    @Test fun dismissed_selection_with_no_matches_still_reports_empty_message() {
+        val a = place("a", "Alpha")
+        val result = mapContent(listOf(a), "missing", MapFilterChip.ALL, false, null, isSelectionDismissed = true)
+        assertEmpty(result)
+    }
 }

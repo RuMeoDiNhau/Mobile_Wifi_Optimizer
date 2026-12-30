@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Layers
@@ -45,6 +46,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
@@ -83,12 +85,14 @@ import com.mobilelegend.wlo.presentation.theme.TextMuted
 import com.mobilelegend.wlo.presentation.theme.TextPrimary
 import com.mobilelegend.wlo.presentation.theme.TextSecondary
 import org.osmdroid.config.Configuration
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
 
@@ -114,6 +118,9 @@ fun WifiMapScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(MapFilterChip.ALL) }
     var selectedPlaceId by remember { mutableStateOf<String?>(null) }
+    // ADDED: Cho phép đóng thẻ thông tin điểm đo và thẻ trạng thái rỗng để quan sát toàn bộ bản đồ
+    var isPlaceCardDismissed by remember { mutableStateOf(false) }
+    var isEmptyCardDismissed by remember { mutableStateOf(false) }
     var mapViewRef by remember { mutableStateOf<MapView?>(null) }
     var showDemo by remember { mutableStateOf(false) }
     var pendingLocationFocus by remember { mutableStateOf<Long?>(null) }
@@ -142,11 +149,20 @@ fun WifiMapScreen(
         pendingLocationFocus = onRefreshUserLocation()
     }
 
-    val content = remember(places, searchQuery, selectedFilter, showDemo, selectedPlaceId) {
-        mapContent(places, searchQuery, selectedFilter, showDemo, selectedPlaceId)
+    val content = remember(places, searchQuery, selectedFilter, showDemo, selectedPlaceId, isPlaceCardDismissed) {
+        mapContent(places, searchQuery, selectedFilter, showDemo, selectedPlaceId, isPlaceCardDismissed)
     }
     val filteredPlaces = content.places
     val selectedPlace = content.selectedPlace
+    val isEmptyCardVisible = content.emptyMessage != null && !isEmptyCardDismissed
+    val isBottomCardVisible = selectedPlace != null || isEmptyCardVisible
+    val cameraLatOffset = if (isBottomCardVisible) MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET else 0.0
+    val hasSelectedPlaceState = rememberUpdatedState(selectedPlace != null)
+    val hasEmptyCardState = rememberUpdatedState(isEmptyCardVisible)
+
+    LaunchedEffect(content.emptyMessage) {
+        isEmptyCardDismissed = false
+    }
 
     // CHANGED: Tự động bay camera kèm offset để ghim được chọn không bị thẻ nổi che mất
     LaunchedEffect(selectedPlace?.id, selectedPlace?.latitude, selectedPlace?.longitude, mapViewRef) {
@@ -174,7 +190,7 @@ fun WifiMapScreen(
         if (!isFollowingUser || !userLocation.isRealFix) return@LaunchedEffect
         animateCameraTo(
             mapViewRef,
-            GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
+            GeoPoint(userLocation.latitude + cameraLatOffset, userLocation.longitude),
             16.5,
             550L
         )
@@ -191,7 +207,7 @@ fun WifiMapScreen(
             if (mapView == null) return@LaunchedEffect
             animateCameraTo(
                 mapView,
-                GeoPoint(userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, userLocation.longitude),
+                GeoPoint(userLocation.latitude + cameraLatOffset, userLocation.longitude),
                 16.5,
                 650L
             )
@@ -274,7 +290,7 @@ fun WifiMapScreen(
                             isFollowingUser = false
                             animateCameraTo(
                                 mapViewRef,
-                                GeoPoint(found.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET, found.longitude),
+                                GeoPoint(found.latitude + cameraLatOffset, found.longitude),
                                 16.5,
                                 600L
                             )
@@ -432,7 +448,31 @@ fun WifiMapScreen(
                             }
                             mapView.overlays.add(accuracyCircle)
                         }
+                    }
 
+                    // ADDED: Chạm vùng trống trên bản đồ tự đóng thẻ thông tin/thẻ rỗng (đặt trước các Marker để không chặn sự kiện bấm ghim)
+                    mapView.overlays.add(
+                        MapEventsOverlay(object : MapEventsReceiver {
+                            override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
+                                var dismissedAny = false
+                                if (hasSelectedPlaceState.value) {
+                                    isPlaceCardDismissed = true
+                                    selectedPlaceId = null
+                                    dismissedAny = true
+                                }
+                                if (hasEmptyCardState.value) {
+                                    isEmptyCardDismissed = true
+                                    dismissedAny = true
+                                }
+                                return dismissedAny
+                            }
+
+                            override fun longPressHelper(p: GeoPoint?): Boolean = false
+                        })
+                    )
+
+                    if (userLocation.isRealFix) {
+                        val userGeoPoint = GeoPoint(userLocation.latitude, userLocation.longitude)
                         val userMarker = Marker(mapView).apply {
                             position = userGeoPoint
                             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
@@ -443,7 +483,7 @@ fun WifiMapScreen(
                                 animateCameraTo(
                                     mapView,
                                     GeoPoint(
-                                        position.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
+                                        position.latitude + cameraLatOffset,
                                         position.longitude
                                     ),
                                     16.5,
@@ -487,8 +527,11 @@ fun WifiMapScreen(
                             )
                             title = if (place.isDemo) "Minh họa: ${place.name}" else place.name
                             setOnMarkerClickListener { _, _ ->
+                                isPlaceCardDismissed = false
                                 selectedPlaceId = place.id
-                                mapView.controller.animateTo(
+                                isFollowingUser = false
+                                animateCameraTo(
+                                    mapView,
                                     GeoPoint(
                                         position.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
                                         position.longitude
@@ -573,7 +616,7 @@ fun WifiMapScreen(
                                 animateCameraTo(
                                     mapViewRef,
                                     GeoPoint(
-                                        userLocation.latitude + MAP_CAMERA_BOTTOM_CARD_LAT_OFFSET,
+                                        userLocation.latitude + cameraLatOffset,
                                         userLocation.longitude
                                     ),
                                     16.5,
@@ -662,8 +705,8 @@ fun WifiMapScreen(
                 }
             }
 
-            // CHANGED: Thẻ trạng thái rỗng dưới đáy bản đồ có nút hành động đo Wi-Fi trực tiếp tại vị trí thật
-            content.emptyMessage?.let { message ->
+            // CHANGED: Thẻ trạng thái rỗng dưới đáy bản đồ có nút X đóng thẻ và nút hành động đo Wi-Fi
+            if (isEmptyCardVisible) content.emptyMessage?.let { message ->
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -679,11 +722,24 @@ fun WifiMapScreen(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = message,
-                            color = TextSecondary,
-                            fontSize = 13.sp
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                text = message,
+                                color = TextSecondary,
+                                fontSize = 13.sp,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(top = 4.dp, end = 6.dp)
+                            )
+                            MapCardCloseButton(
+                                contentDescription = "Đóng thông báo bản đồ",
+                                onClick = { isEmptyCardDismissed = true }
+                            )
+                        }
                         Button(
                             onClick = onMeasureHere,
                             modifier = Modifier
@@ -702,96 +758,149 @@ fun WifiMapScreen(
                     }
                 }
             }
-            if (selectedPlace != null) Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                shape = RoundedCornerShape(22.dp),
-                color = SurfaceWhite,
-                shadowElevation = 8.dp
-            ) {
-                Column(
+            if (selectedPlace != null) {
+                // CHANGED: Đồng bộ màu chấm trạng thái và nhãn điểm theo cùng ngưỡng màu của ghim trên bản đồ
+                val statusDotColor = when {
+                    selectedPlace.isDemo -> TextMuted
+                    selectedPlace.score >= 85 -> AccentEmerald
+                    else -> MapPinAmber
+                }
+                val statusTextColor = when {
+                    selectedPlace.isDemo -> TextMuted
+                    selectedPlace.score >= 85 -> PrimaryGreen
+                    else -> Color(0xFFB4690E)
+                }
+                Surface(
                     modifier = Modifier
+                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(14.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    color = SurfaceWhite,
+                    shadowElevation = 8.dp
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(AccentEmerald)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (selectedPlace.isDemo) "DỮ LIỆU MINH HỌA" else "${selectedPlace.score} · ${selectedPlace.qualityLabel}",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryGreen
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(statusDotColor)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (selectedPlace.isDemo) "DỮ LIỆU MINH HỌA" else "${selectedPlace.score} · ${selectedPlace.qualityLabel}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = statusTextColor
+                                )
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = selectedPlace.distanceText,
+                                    fontSize = 12.sp,
+                                    color = TextMuted
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                MapCardCloseButton(
+                                    contentDescription = "Đóng thẻ thông tin điểm Wi-Fi",
+                                    onClick = {
+                                        isPlaceCardDismissed = true
+                                        selectedPlaceId = null
+                                    }
+                                )
+                            }
                         }
 
+                        Spacer(modifier = Modifier.height(6.dp))
+
                         Text(
-                            text = selectedPlace.distanceText,
+                            text = selectedPlace.name,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TextPrimary
+                        )
+                        Text(
+                            if (selectedPlace.isDemo) "Không dùng để khuyến nghị kết nối thực tế" else selectedPlace.district,
+                            fontSize = 12.sp, color = TextMuted
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = "Liên kết Wi-Fi: ${linkSpeedText(selectedPlace.linkSpeedMbps)} · ${pingText(selectedPlace.pingMs, selectedPlace.pingSuccessful)}",
                             fontSize = 12.sp,
                             color = TextMuted
                         )
-                    }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                    Text(
-                        text = selectedPlace.name,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        if (selectedPlace.isDemo) "Không dùng để khuyến nghị kết nối thực tế" else selectedPlace.district,
-                        fontSize = 12.sp, color = TextMuted
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = "Liên kết Wi-Fi: ${linkSpeedText(selectedPlace.linkSpeedMbps)} · ${pingText(selectedPlace.pingMs, selectedPlace.pingSuccessful)}",
-                        fontSize = 12.sp,
-                        color = TextMuted
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Button(
-                        onClick = { onInspectPlace(selectedPlace) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = PrimaryGreen,
-                            contentColor = Color.White
-                        ),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text(
-                            text = "Xem chi tiết",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Button(
+                            onClick = { onInspectPlace(selectedPlace) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = PrimaryGreen,
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text(
+                                text = "Xem chi tiết",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MapCardCloseButton(
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .semantics { this.contentDescription = contentDescription }
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(AppBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = null,
+                tint = TextSecondary,
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }
